@@ -41,6 +41,8 @@ public class Simulation implements Runnable {
                 System.err.println("Simulation interrupted: " + e.getMessage());
                 Thread.currentThread().interrupt();
                 break;
+            } catch (IncorrectPositionException e) {
+                throw new RuntimeException(e);
             }
         }
     }

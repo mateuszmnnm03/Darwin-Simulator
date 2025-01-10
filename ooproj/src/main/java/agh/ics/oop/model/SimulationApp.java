@@ -10,17 +10,7 @@ import javafx.stage.Stage;
 public class SimulationApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
-        stage.setTitle("Simulation");
-        FXMLLoader loader = new FXMLLoader();
-        loader.setLocation(getClass().getClassLoader().getResource("simulation.fxml"));
-        BorderPane viewRoot = loader.load();
-        SimulationPresenter presenter = loader.getController();
-        configureStage(stage, viewRoot);
-        stage.show();
 
-        GrassField grassField = new GrassField(4);
-        presenter.setWorldMap(grassField);
-        grassField.addObserver(presenter);
 
     }
     private void configureStage(Stage primaryStage, BorderPane viewRoot) {

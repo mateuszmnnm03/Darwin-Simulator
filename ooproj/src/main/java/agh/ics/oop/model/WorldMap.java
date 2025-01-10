@@ -17,7 +17,7 @@ public interface WorldMap {
      * Moves an animal (if it is present on the map) according to specified direction.
      * If the move is not possible, this method has no effect.
      */
-    void move(Animal animal, MoveDirection direction);
+    void move(Animal animal, MoveDirection direction) throws IncorrectPositionException;
 
     /**
      * Return true if given position on the map is occupied. Should not be
@@ -35,7 +35,7 @@ public interface WorldMap {
      * @param position The position of the animal.
      * @return animal or null if the position is not occupied.
      */
-    WorldElement objectAt(Vector2d position);
+    WorldElement objectsAt(Vector2d position);
 
     Map<Vector2d, WorldElement> getElements();
 

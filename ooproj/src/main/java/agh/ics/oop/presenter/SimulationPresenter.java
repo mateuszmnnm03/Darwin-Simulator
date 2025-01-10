@@ -74,8 +74,8 @@ public class SimulationPresenter implements MapChangeListener {
         for (int x = lowerLeft.x(); x <= upperRight.x(); x++) {
             for (int y = lowerLeft.y(); y <= upperRight.y(); y++) {
                 Vector2d position = new Vector2d(x, y);
-                String content = worldMap.objectAt(position) != null
-                        ? worldMap.objectAt(position).toString()
+                String content = worldMap.objectsAt(position) != null
+                        ? worldMap.objectsAt(position).toString()
                         : "";
 
                 Label label = new Label(content);

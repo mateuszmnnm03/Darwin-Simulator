@@ -2,41 +2,256 @@ package agh.ics.oop.model;
 
 import agh.ics.oop.Vector2d;
 import agh.ics.oop.model.util.MapVisualizer;
+import java.util.*;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-
-public class RectangularMap extends AbstractWorldMap{
-
+public class RectangularMap implements WorldMap, MoveValidator {
+    private final List<MapChangeListener> observers = new ArrayList<>();
+    protected final Map<Vector2d, List<Animal>> animals = new HashMap<>();
+    private final Map<Vector2d, AbstractPlant> plants = new HashMap<>();
     private final int width;
     private final int height;
-    private static final Vector2d LOWER_LEFT=new Vector2d(0,0);
+    private final UUID uuid = UUID.randomUUID();
+    private final MapVisualizer mapVisualizer;
 
     public RectangularMap(int width, int height) {
         this.width = width;
         this.height = height;
+        this.mapVisualizer = new MapVisualizer(this);
     }
 
-    public int getHeight() {
-        return height;
+    public void addObserver(MapChangeListener observer) {
+        observers.add(observer);
     }
 
-    public int getWidth() {
-        return width;
+    public void removeObserver(MapChangeListener observer) {
+        observers.remove(observer);
+    }
+
+    private void mapChanged(String message) {
+        for (MapChangeListener observer : observers) {
+            observer.mapChanged(this, message);
+        }
+    }
+
+    @Override
+    public void place(Animal animal) throws IncorrectPositionException {
+        Vector2d position = animal.getPosition();
+        if (canMoveTo(position)) {
+            animals.putIfAbsent(position, new ArrayList<>());
+            animals.get(position).add(animal);
+            mapChanged("Zwierzę " + animal + " zostało postawione na pozycji: " + position);
+        } else {
+            throw new IncorrectPositionException(position);
+        }
+    }
+
+    @Override
+    public void move(Animal animal, MoveDirection direction) throws IncorrectPositionException {
+        Vector2d oldPosition = animal.getPosition();
+
+        // Wywołanie ruchu zwierzęcia
+        animal.move(direction, this);
+
+        Vector2d newPosition = animal.getPosition();
+
+        // Aktualizacja pozycji na mapie
+        List<Animal> oldPositionAnimals = animals.get(oldPosition);
+        if (oldPositionAnimals != null) {
+            oldPositionAnimals.remove(animal);
+            if (oldPositionAnimals.isEmpty()) {
+                animals.remove(oldPosition);
+            }
+        }
+
+        animals.putIfAbsent(newPosition, new ArrayList<>());
+        animals.get(newPosition).add(animal);
+        mapChanged("Animal moved from " + oldPosition + " to " + newPosition);
+    }
+
+    public void growPlants(int dailyGrowth, GrowthStrategy regularStrategy, GrowthStrategy richStrategy) {
+        // Zwykłe rośliny
+        List<Vector2d> regularFields = regularStrategy.getPreferredFields(this);
+        for (int i = 0; i < dailyGrowth && !regularFields.isEmpty(); i++) {
+            int index = (int) (Math.random() * regularFields.size());
+            Vector2d position = regularFields.remove(index);
+            plants.put(position, new RegularPlant(position, 10)); // Energia 10
+            mapChanged("Regular plant grown at: " + position);
+        }
+
+        // Dorodne plony (jeśli strategia nie jest nullem)
+        if (richStrategy != null) {
+            List<Vector2d> richFields = richStrategy.getPreferredFields(this);
+            int richGrowth = Math.max(1, dailyGrowth / 5); // 20% liczby zwykłych roślin
+            for (int i = 0; i < richGrowth && !richFields.isEmpty(); i++) {
+                int index = (int) (Math.random() * richFields.size());
+                Vector2d position = richFields.remove(index);
+
+                int areaSize = 2; // Rozmiar 2x2
+                List<Vector2d> areaPositions = getPlantArea(position, areaSize);
+                boolean canPlace = areaPositions.stream().allMatch(p -> !isOccupied(p));
+
+                if (canPlace) {
+                    RichPlant richPlant = new RichPlant(position, 20, areaSize);
+                    for (Vector2d p : areaPositions) {
+                        plants.put(p, richPlant);
+                    }
+                    mapChanged("Rich plant grown at: " + position);
+                }
+            }
+        }
+    }
+
+    // Metoda pomocnicza do uzyskania pozycji zajmowanych przez dorodny plon
+    private List<Vector2d> getPlantArea(Vector2d position, int areaSize) {
+        List<Vector2d> area = new ArrayList<>();
+        for (int y = position.y(); y < position.y() + areaSize; y++) {
+            for (int x = position.x(); x < position.x() + areaSize; x++) {
+                area.add(new Vector2d(x, y));
+            }
+        }
+        return area;
+    }
+
+    @Override
+    public boolean isOccupied(Vector2d position) {
+        return animals.containsKey(position) || plants.containsKey(position);
+    }
+
+    @Override
+    public WorldElement objectsAt(Vector2d position) {
+        List<Animal> animalList = animals.get(position);
+        if (animalList != null && !animalList.isEmpty()) {
+            return animalList.get(0);
+        }
+        return plants.get(position);
+    }
+
+    @Override
+    public Map<Vector2d, WorldElement> getElements() {
+        Map<Vector2d, WorldElement> elements = new HashMap<>();
+        elements.putAll(plants);
+        animals.forEach((position, animalList) -> {
+            if (!animalList.isEmpty()) {
+                elements.put(position, animalList.get(0));
+            }
+        });
+        return elements;
     }
 
     @Override
     public boolean canMoveTo(Vector2d position) {
-        if (position.precedes(new Vector2d(width, height)) && position.follows(LOWER_LEFT)){
+        Boundary bounds = getCurrentBounds();
 
-            return !this.isOccupied(position);
+        // Pozycja w poziomie może zapętlić się (zawsze dozwolona)
+        if (position.x() < bounds.lowerBound().x() || position.x() > bounds.upperBound().x()) {
+            return true; // Zapętlenie poziome
         }
-        return false;
+
+        // Pozycja w pionie musi być w granicach mapy
+        return position.y() >= bounds.lowerBound().y() && position.y() <= bounds.upperBound().y();
     }
 
     @Override
     public Boundary getCurrentBounds() {
-        return new Boundary(LOWER_LEFT,new Vector2d(width,height));
+        return new Boundary(new Vector2d(0, 0), new Vector2d(width , height ));
+    }
+
+    @Override
+    public UUID getId() {
+        return uuid;
+    }
+
+    @Override
+    public String toString() {
+        Boundary boundary = getCurrentBounds();
+        return mapVisualizer.draw(boundary.lowerBound(), boundary.upperBound());
+    }
+
+    public void removeDeadAnimals() {
+        List<Vector2d> positionsToRemove = new ArrayList<>();
+
+        for (Map.Entry<Vector2d, List<Animal>> entry : animals.entrySet()) {
+            List<Animal> animalList = entry.getValue();
+            animalList.removeIf(animal -> {
+                if (animal.getEnergy() <= 0) {
+                    mapChanged("Animal died at position: " + animal.getPosition());
+                    return true; // Zwierzę zostaje usunięte
+                }
+                return false;
+            });
+
+            // Jeśli lista zwierząt na pozycji jest pusta, usuń wpis z mapy
+            if (animalList.isEmpty()) {
+                positionsToRemove.add(entry.getKey());
+            }
+        }
+
+        for (Vector2d position : positionsToRemove) {
+            animals.remove(position);
+        }
+    }
+
+    public void feedAnimals() {
+        List<Vector2d> plantsToRemove = new ArrayList<>();
+
+        for (Map.Entry<Vector2d, AbstractPlant> entry : plants.entrySet()) {
+            Vector2d position = entry.getKey();
+            AbstractPlant plant = entry.getValue();
+
+            // Jeśli na polu są zwierzęta
+            if (animals.containsKey(position)) {
+                List<Animal> animalList = animals.get(position);
+
+                // Znajdź zwierzę z największą energią
+                Animal strongestAnimal = animalList.stream()
+                        .max(Comparator.comparingInt(Animal::getEnergy))
+                        .orElse(null);
+
+                if (strongestAnimal != null) {
+                    // Zwierzę zjada roślinę
+                    strongestAnimal.increaseEnergy(plant.getEnergy());
+                    mapChanged("Plant eaten at position: " + position);
+                    plantsToRemove.add(position); // Roślina zostaje usunięta
+                }
+            }
+        }
+
+        for (Vector2d position : plantsToRemove) {
+            plants.remove(position);
+        }
+    }
+
+    public void reproduceAnimals(int readyToReproduceEnergy) throws IncorrectPositionException {
+        List<Animal> newAnimals = new ArrayList<>();
+
+        for (Map.Entry<Vector2d, List<Animal>> entry : animals.entrySet()) {
+            Vector2d position = entry.getKey();
+            List<Animal> animalList = entry.getValue();
+
+            // Tylko zwierzęta na danym polu
+            if (animalList.size() < 2) continue;
+
+            // Znajdź dwa najsilniejsze zwierzęta
+            animalList.sort(Comparator.comparingInt(Animal::getEnergy).reversed());
+            Animal parent1 = animalList.get(0);
+            Animal parent2 = animalList.get(1);
+
+            // Sprawdź, czy oboje rodzice mają wystarczającą energię
+            if (parent1.getEnergy() >= readyToReproduceEnergy && parent2.getEnergy() >= readyToReproduceEnergy) {
+                // Wywołaj metodę reproduce w klasie Animal
+                Animal child = parent1.reproduce(parent2);
+
+                // Dodaj dziecko do listy nowych zwierząt
+                if (child != null) {
+                    newAnimals.add(child);
+                    mapChanged("Animal born at position: " + position);
+                }
+            }
+        }
+
+        // Dodaj nowe zwierzęta do mapy
+        for (Animal child : newAnimals) {
+            place(child);
+        }
     }
 }
