@@ -4,7 +4,7 @@ import agh.ics.oop.Vector2d;
 import agh.ics.oop.model.util.MapVisualizer;
 import java.util.*;
 
-public class RectangularMap implements WorldMap, MoveValidator {
+public class RectangularMap implements WorldMap {
     private final List<MapChangeListener> observers = new ArrayList<>();
     protected final Map<Vector2d, List<Animal>> animals = new HashMap<>();
     private final Map<Vector2d, AbstractPlant> plants = new HashMap<>();
