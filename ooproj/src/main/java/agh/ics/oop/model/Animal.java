@@ -1,7 +1,6 @@
 package agh.ics.oop.model;
 
 import agh.ics.oop.Vector2d;
-import agh.ics.oop.World;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,17 +8,19 @@ import java.util.Random;
 
 public class Animal implements WorldElement {
 
+
+    private static int energyRequired = 50;        // Energia wymagana do rozmnażania
+    private static int reproduceEnergyCost = 25;  // Energia przekazywana dziecku
+
     private  MapDirection orientation;
     private Vector2d position;
     private int energy;
     private List<Integer> genome;
     private int activeGeneIndex;
-    private int maxEnergy;
-    private int energyRequired; // energia wymagana do rozmnazania
 
 
     public Animal() {
-        this(new Vector2d(2, 2));
+        this(new Vector2d(2, 2), List.of(1,2,3,4), 10);
     }
 
     public Animal(Vector2d position, List<Integer> genome, int energy) {
@@ -48,6 +49,10 @@ public class Animal implements WorldElement {
 
     public List<Integer> getGenome() {
         return genome;
+    }
+
+    public int getActiveGeneIndex() {
+        return activeGeneIndex;
     }
 
     @Override
@@ -124,9 +129,6 @@ public class Animal implements WorldElement {
 
     public void changeEnergy(int value) {
         this.energy += value;
-        if (this.energy > maxEnergy) {
-            this.energy = maxEnergy;
-        }
     }
 
     public boolean isAlive() {
@@ -184,17 +186,14 @@ public class Animal implements WorldElement {
 
 
     public static Animal reproduce(Animal parent1, Animal parent2, WorldMap map) {
-        if (!parent1.canReproduce() || !parent2.canReproduce()) {
+        if (parent1.canReproduce() || parent2.canReproduce()) {
             return null;
         }
 
-        int energyFromParent1 = parent1.getEnergy() / 4;
-        int energyFromParent2 = parent2.getEnergy() / 4;
+        parent1.changeEnergy(-reproduceEnergyCost);
+        parent2.changeEnergy(-reproduceEnergyCost);
 
-        parent1.changeEnergy(-energyFromParent1);
-        parent2.changeEnergy(-energyFromParent2);
-
-        int childEnergy = energyFromParent1 + energyFromParent2;
+        int childEnergy = 2 * reproduceEnergyCost;
 
         List<Integer> childGenome = inheritGenes(parent1, parent2);
 
@@ -202,10 +201,10 @@ public class Animal implements WorldElement {
     }
 
     public boolean canReproduce(){
-        if (this.energy >= this.energyRequired){
-            return true;
+        if (this.energy >= energyRequired){
+            return false;
         }
-        return false;
+        return true;
     }
 
 }

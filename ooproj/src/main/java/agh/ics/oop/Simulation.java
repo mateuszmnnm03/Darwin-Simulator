@@ -16,7 +16,7 @@ public class Simulation implements Runnable {
         this.moves = moves;
         this.map = map;
         for (Vector2d position : startingPositions) {
-            Animal animal = new Animal(position);
+            Animal animal = new Animal();
             try {
                 map.place(animal);
                 animals.add(animal);

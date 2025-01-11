@@ -39,6 +39,8 @@ public interface WorldMap {
 
     Map<Vector2d, WorldElement> getElements();
 
+    boolean canMoveTo(Vector2d position);
+
     Boundary getCurrentBounds();
 
     UUID getId();
