@@ -2,6 +2,8 @@ package agh.ics.oop.model;
 
 import agh.ics.oop.Vector2d;
 
+import java.util.Random;
+
 public enum MapDirection {
     SOUTH,SOUTHEAST,SOUTHWEST,
     WEST,
@@ -69,5 +71,11 @@ public enum MapDirection {
             case NORTHWEST -> SOUTHEAST;
         };
     }
+
+    public static MapDirection random() {
+        Random random = new Random();
+        return values()[random.nextInt(values().length)];
+    }
+
 }
 

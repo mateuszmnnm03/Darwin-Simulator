@@ -4,6 +4,8 @@ import agh.ics.oop.Vector2d;
 import agh.ics.oop.model.util.MapVisualizer;
 import java.util.*;
 
+import static agh.ics.oop.model.Animal.reproduce;
+
 public class RectangularMap implements WorldMap {
     private final List<MapChangeListener> observers = new ArrayList<>();
     protected final Map<Vector2d, List<Animal>> animals = new HashMap<>();
@@ -209,7 +211,7 @@ public class RectangularMap implements WorldMap {
 
                 if (strongestAnimal != null) {
                     // Zwierzę zjada roślinę
-                    strongestAnimal.increaseEnergy(plant.getEnergy());
+//                    strongestAnimal.changeEnergy(plant.getEnergy());
                     mapChanged("Plant eaten at position: " + position);
                     plantsToRemove.add(position); // Roślina zostaje usunięta
                 }
@@ -239,7 +241,7 @@ public class RectangularMap implements WorldMap {
             // Sprawdź, czy oboje rodzice mają wystarczającą energię
             if (parent1.getEnergy() >= readyToReproduceEnergy && parent2.getEnergy() >= readyToReproduceEnergy) {
                 // Wywołaj metodę reproduce w klasie Animal
-                Animal child = parent1.reproduce(parent2);
+                Animal child = reproduce(parent1, parent2, this);
 
                 // Dodaj dziecko do listy nowych zwierząt
                 if (child != null) {
