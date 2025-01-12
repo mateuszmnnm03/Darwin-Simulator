@@ -185,9 +185,6 @@ public class Animal implements WorldElement {
 
 
     public static Animal reproduce(Animal parent1, Animal parent2, WorldMap map,int reproduceEnergyCost) {
-        if (parent1.canReproduce() || parent2.canReproduce()) {
-            return null;
-        }
         int childEnergy = 2 * reproduceEnergyCost;
 
         List<Integer> childGenome = inheritGenes(parent1, parent2);
@@ -218,10 +215,7 @@ public class Animal implements WorldElement {
 
         return new Animal(parent1.getPosition(), childGenome, childEnergy);
     }
-
-    public boolean canReproduce(){
-        return true;
-    }
+    
 
 }
 

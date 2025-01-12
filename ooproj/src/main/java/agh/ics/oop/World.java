@@ -33,21 +33,15 @@ public class World {
         RectangularMap map2 = new RectangularMap(10,10);
         Animal animal1 = new Animal(new Vector2d(1, 2), List.of(1,3,2,1),80);
         map2.place(animal1);
-        animal1.changeEnergy(-100);
-        System.out.println(map2.toString());
-        map2.removeDeadAnimals();
-        System.out.println(map2.toString());
 
 //         //Test reproduce
-//        Animal animal2 = new Animal(new Vector2d(2, 2), List.of(1,3,2,5,7,2,1),80);
-//        map2.place(animal2);
-//        Animal animal3 = new Animal(new Vector2d(2, 2), List.of(2,2,1,4,4,6,6),80);
-//        map2.place(animal3);
-//        Animal child = reproduce(animal2, animal3, map2,20);
-//        System.out.println("After reproduce: " + child.getPosition() + ", " + child.getOrientation() + ", genome: " + child.getGenome());
-//        child.dailyMove(map2);
-//        System.out.println("After child move: " + child.getPosition() + ", " + child.getOrientation());
-    }
+        Animal animal2 = new Animal(new Vector2d(2, 2), List.of(1,3,2,5,7,2,1),80);
+        map2.place(animal2);
+        Animal animal3 = new Animal(new Vector2d(2, 2), List.of(2,2,1,4,4,6,6),80);
+        map2.place(animal3);
+        Animal child = reproduce(animal2, animal3, map2,20);
+
+      }
     public static void run(List<MoveDirection> commands){
         String result;
         for (MoveDirection direction: commands){
