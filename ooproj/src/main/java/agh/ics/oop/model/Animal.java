@@ -10,7 +10,10 @@ public class Animal implements WorldElement {
 
 
     private static int energyRequired = 50;        // Energia wymagana do rozmnażania
-    private static int reproduceEnergyCost = 25;  // Energia przekazywana dziecku
+    private static int reproduceEnergyCost = 25;// Energia przekazywana dziecku
+    private static MutationOption mutationOption = MutationOption.GENES_SWITCH;
+    private static int minMutations = 1;
+    private static int maxMutations = 3;
 
     private  MapDirection orientation;
     private Vector2d position;
@@ -196,6 +199,30 @@ public class Animal implements WorldElement {
         int childEnergy = 2 * reproduceEnergyCost;
 
         List<Integer> childGenome = inheritGenes(parent1, parent2);
+
+        if (mutationOption == MutationOption.GENES_SWITCH) {
+            Random random = new Random();
+            int index1 = random.nextInt(childGenome.size());
+            int index2;
+            do {
+                index2 = random.nextInt(childGenome.size());
+            } while (index1 == index2);
+
+            int temp = childGenome.get(index1);
+            childGenome.set(index1, childGenome.get(index2));
+            childGenome.set(index2, temp);
+        }
+
+        if (mutationOption == MutationOption.FULLY_RANDOM) {
+            Random random = new Random();
+            int numMutations = random.nextInt(maxMutations - minMutations + 1) + minMutations;
+
+            for (int i = 0; i < numMutations; i++) {
+                int index = random.nextInt(childGenome.size());
+                int newValue = random.nextInt(8);
+                childGenome.set(index, newValue);
+            }
+        }
 
         return new Animal(parent1.getPosition(), childGenome, childEnergy);
     }
