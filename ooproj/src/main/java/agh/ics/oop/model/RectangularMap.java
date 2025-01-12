@@ -15,6 +15,7 @@ public class RectangularMap implements WorldMap {
     private final UUID uuid = UUID.randomUUID();
     private final MapVisualizer mapVisualizer;
 
+
     public RectangularMap(int width, int height) {
         this.width = width;
         this.height = height;
@@ -47,12 +48,12 @@ public class RectangularMap implements WorldMap {
         }
     }
 
-    @Override
-    public void move(Animal animal, MoveDirection direction) throws IncorrectPositionException {
+
+    public void move(Animal animal) throws IncorrectPositionException {
         Vector2d oldPosition = animal.getPosition();
 
         // Wywołanie ruchu zwierzęcia
-        animal.move(direction, this);
+        animal.dailyMove(this);
 
         Vector2d newPosition = animal.getPosition();
 
@@ -146,7 +147,7 @@ public class RectangularMap implements WorldMap {
 
         // Pozycja w poziomie może zapętlić się (zawsze dozwolona)
         if (position.x() < bounds.lowerBound().x() || position.x() > bounds.upperBound().x()) {
-            return true; // Zapętlenie poziome
+            return false; // Zapętlenie poziome
         }
 
         // Pozycja w pionie musi być w granicach mapy
@@ -211,7 +212,7 @@ public class RectangularMap implements WorldMap {
 
                 if (strongestAnimal != null) {
                     // Zwierzę zjada roślinę
-//                    strongestAnimal.changeEnergy(plant.getEnergy());
+                    strongestAnimal.changeEnergy(plant.getEnergyValue());
                     mapChanged("Plant eaten at position: " + position);
                     plantsToRemove.add(position); // Roślina zostaje usunięta
                 }
@@ -223,7 +224,7 @@ public class RectangularMap implements WorldMap {
         }
     }
 
-    public void reproduceAnimals(int readyToReproduceEnergy) throws IncorrectPositionException {
+    public void reproduceAnimals(int readyToReproduceEnergy,int reproduceCost) throws IncorrectPositionException {
         List<Animal> newAnimals = new ArrayList<>();
 
         for (Map.Entry<Vector2d, List<Animal>> entry : animals.entrySet()) {
@@ -241,12 +242,14 @@ public class RectangularMap implements WorldMap {
             // Sprawdź, czy oboje rodzice mają wystarczającą energię
             if (parent1.getEnergy() >= readyToReproduceEnergy && parent2.getEnergy() >= readyToReproduceEnergy) {
                 // Wywołaj metodę reproduce w klasie Animal
-                Animal child = reproduce(parent1, parent2, this);
-
+                Animal child = reproduce(parent1, parent2, this,reproduceCost);
+                parent1.changeEnergy(-reproduceCost);
+                parent2.changeEnergy(-reproduceCost);
                 // Dodaj dziecko do listy nowych zwierząt
                 if (child != null) {
                     newAnimals.add(child);
                     mapChanged("Animal born at position: " + position);
+
                 }
             }
         }

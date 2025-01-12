@@ -9,8 +9,8 @@ import java.util.Random;
 public class Animal implements WorldElement {
 
 
-    private static int energyRequired = 50;        // Energia wymagana do rozmnażania
-    private static int reproduceEnergyCost = 25;// Energia przekazywana dziecku
+      // Energia wymagana do rozmnażania
+    // Energia przekazywana dziecku
     private static MutationOption mutationOption = MutationOption.GENES_SWITCH;
     private static int minMutations = 1;
     private static int maxMutations = 3;
@@ -125,10 +125,6 @@ public class Animal implements WorldElement {
         this.position = newPosition;
     }
 
-    public void changeDirectionToOpposite() {
-        this.orientation = this.orientation.opposite(); // 4 kroki w prawo
-
-    }
 
     public void changeEnergy(int value) {
         this.energy += value;
@@ -188,14 +184,10 @@ public class Animal implements WorldElement {
     }
 
 
-    public static Animal reproduce(Animal parent1, Animal parent2, WorldMap map) {
+    public static Animal reproduce(Animal parent1, Animal parent2, WorldMap map,int reproduceEnergyCost) {
         if (parent1.canReproduce() || parent2.canReproduce()) {
             return null;
         }
-
-        parent1.changeEnergy(-reproduceEnergyCost);
-        parent2.changeEnergy(-reproduceEnergyCost);
-
         int childEnergy = 2 * reproduceEnergyCost;
 
         List<Integer> childGenome = inheritGenes(parent1, parent2);
@@ -228,9 +220,6 @@ public class Animal implements WorldElement {
     }
 
     public boolean canReproduce(){
-        if (this.energy >= energyRequired){
-            return false;
-        }
         return true;
     }
 

@@ -14,7 +14,7 @@ class SimulationTest {
     void areAnimalsMovingCorrectly() {
         // given
         String[] args = {"f","f","f","f","f"};
-        List<MoveDirection> directions = OptionsParser.parser(args);
+        List<MoveDirection> directions = OptionsParser.parser(List.of(args));
         List<Vector2d> positions = List.of(new Vector2d(2, 0));
 
         // when
@@ -34,7 +34,7 @@ class SimulationTest {
     void areBordersRespectedCorrectly() {
         // given
         String[] args = {"f", "f", "f", "r", "f", "f", "f"};
-        List<MoveDirection> directions = OptionsParser.parser(args);
+        List<MoveDirection> directions = OptionsParser.parser(List.of(args));
         List<Vector2d> positions = List.of(new Vector2d(3, 3));
 
         // when
@@ -50,7 +50,7 @@ class SimulationTest {
     void testCollisionHandling() {
         // given
         String[] args = {"f", "f", "r", "f"};
-        List<MoveDirection> directions = OptionsParser.parser(args);
+        List<MoveDirection> directions = OptionsParser.parser(List.of(args));
         List<Vector2d> positions = List.of(new Vector2d(2, 2), new Vector2d(2, 3));
 
         // when
@@ -82,7 +82,7 @@ class SimulationTest {
     void isMapVisualRepresentationValid() {
         // given
         String[] args = {"f", "f", "r", "f"};
-        List<MoveDirection> directions = OptionsParser.parser(args);
+        List<MoveDirection> directions = OptionsParser.parser(List.of(args));
         List<Vector2d> positions = List.of(new Vector2d(2, 2));
 
         // when

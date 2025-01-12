@@ -15,7 +15,7 @@ class OptionsParserTest {
         String[] directions={"f","r","l","b"};
 
         //when
-        MoveDirection[] directions1=OptionsParser.parser(directions).toArray(new MoveDirection[0]);
+        MoveDirection[] directions1=OptionsParser.parser(List.of(directions)).toArray(new MoveDirection[0]);
         MoveDirection[] direction2={MoveDirection.FORWARD,MoveDirection.RIGHT,MoveDirection.LEFT,MoveDirection.BACKWARD};
 
         //then
@@ -28,7 +28,7 @@ class OptionsParserTest {
         String[] directions={"f","r","k","l","b"};
 
         //when
-        MoveDirection[] directions1= OptionsParser.parser(directions).toArray(new MoveDirection[0]);
+        MoveDirection[] directions1= OptionsParser.parser(List.of(directions)).toArray(new MoveDirection[0]);
         MoveDirection[] direction2={MoveDirection.FORWARD,MoveDirection.RIGHT,MoveDirection.LEFT,MoveDirection.BACKWARD};
 
         //then

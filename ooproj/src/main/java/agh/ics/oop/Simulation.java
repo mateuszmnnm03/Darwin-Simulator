@@ -32,7 +32,7 @@ public class Simulation implements Runnable {
         for (MoveDirection move : moves) {
             try {
 
-                map.move(animals.get(index), move);
+//                map.move(animals.get(index), move);
                 index = (index + 1) % animals.size();
                 Thread.sleep(500);
 
@@ -41,8 +41,6 @@ public class Simulation implements Runnable {
                 System.err.println("Simulation interrupted: " + e.getMessage());
                 Thread.currentThread().interrupt();
                 break;
-            } catch (IncorrectPositionException e) {
-                throw new RuntimeException(e);
             }
         }
     }

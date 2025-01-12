@@ -13,14 +13,14 @@ public enum MapDirection {
     @Override
     public String toString() {
         return switch (this){
-            case EAST -> "Wschód";
-            case SOUTHEAST -> "PołudniowyWschód";
-            case SOUTHWEST -> "PołudniowyZachód";
-            case WEST -> "Zachód";
-            case NORTH -> "Północ";
-            case SOUTH -> "Południe";
-            case NORTHEAST -> "PółnocnyWschód";
-            case NORTHWEST -> "PółnocnyZachód";
+            case EAST -> "E";
+            case SOUTHEAST -> "SE";
+            case SOUTHWEST -> "SW";
+            case WEST -> "W";
+            case NORTH -> "N";
+            case SOUTH -> "S";
+            case NORTHEAST -> "NE";
+            case NORTHWEST -> "NW";
         };
     }
     public MapDirection next(){

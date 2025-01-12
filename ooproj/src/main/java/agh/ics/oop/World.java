@@ -13,39 +13,40 @@ public class World {
         RectangularMap map = new RectangularMap(5, 5);
         Animal animal = new Animal(new Vector2d(5, 2), List.of(2,4,6), 6);
         map.place(animal);
-        map.move(animal,MoveDirection.RIGHT);
-        map.move(animal,MoveDirection.RIGHT);
+        map.move(animal);
+        map.move(animal);
         System.out.println("Initial: " + animal.getPosition() + ", " + animal.getOrientation());
 
         // Test zapętlenia poziomego
-        map.move(animal, MoveDirection.FORWARD); // Przejście na (0, 2)
+        map.move(animal); // Przejście na (0, 2)
         System.out.println("After horizontal wrapping: " + animal.getPosition());
 
 
         // Ruch na północ (blokada pionowa)
         animal = new Animal(new Vector2d(2, 0), List.of(1,3,2),8);
         map.place(animal);
-        map.move(animal, MoveDirection.BACKWARD); // Próba wyjścia poza mapę
+        map.move(animal); // Próba wyjścia poza mapę
         System.out.println("After vertical block: " + animal.getPosition() + ", " + animal.getOrientation());
 
         // Test dailyMove
+        System.out.println("");
         RectangularMap map2 = new RectangularMap(10,10);
-        Animal animal1 = new Animal(new Vector2d(2, 2), List.of(1,3,2),80);
+        Animal animal1 = new Animal(new Vector2d(1, 2), List.of(1,3,2,1),80);
         map2.place(animal1);
-        System.out.println("Initial: " + animal1.getPosition() + ", " + animal1.getOrientation() + ", start gene: " + animal1.getActiveGeneIndex() + ", energy: " + animal1.getEnergy());
-        animal1.dailyMove(map2);
-        animal1.dailyMove(map2);
-        System.out.println("After 2 moves (NE, SE): " + animal1.getPosition() + ", " + animal1.getOrientation() + ", energy: " + animal1.getEnergy());
+        animal1.changeEnergy(-100);
+        System.out.println(map2.toString());
+        map2.removeDeadAnimals();
+        System.out.println(map2.toString());
 
-        // Test reproduce
-        Animal animal2 = new Animal(new Vector2d(2, 2), List.of(1,3,2,5,7,2,1),80);
-        map2.place(animal2);
-        Animal animal3 = new Animal(new Vector2d(2, 2), List.of(2,2,1,4,4,6,6),80);
-        map2.place(animal3);
-        Animal child = reproduce(animal2, animal3, map2);
-        System.out.println("After reproduce: " + child.getPosition() + ", " + child.getOrientation() + ", genome: " + child.getGenome());
-        child.dailyMove(map2);
-        System.out.println("After child move: " + child.getPosition() + ", " + child.getOrientation());
+//         //Test reproduce
+//        Animal animal2 = new Animal(new Vector2d(2, 2), List.of(1,3,2,5,7,2,1),80);
+//        map2.place(animal2);
+//        Animal animal3 = new Animal(new Vector2d(2, 2), List.of(2,2,1,4,4,6,6),80);
+//        map2.place(animal3);
+//        Animal child = reproduce(animal2, animal3, map2,20);
+//        System.out.println("After reproduce: " + child.getPosition() + ", " + child.getOrientation() + ", genome: " + child.getGenome());
+//        child.dailyMove(map2);
+//        System.out.println("After child move: " + child.getPosition() + ", " + child.getOrientation());
     }
     public static void run(List<MoveDirection> commands){
         String result;
