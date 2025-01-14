@@ -71,13 +71,13 @@ public class RectangularMap implements WorldMap {
         mapChanged("Animal moved from " + oldPosition + " to " + newPosition);
     }
 
-    public void growPlants(int dailyGrowth, GrowthStrategy regularStrategy, GrowthStrategy richStrategy) {
+    public void growPlants(int dailyGrowth, GrowthStrategy regularStrategy, GrowthStrategy richStrategy,int energyValue) {
         // Zwykłe rośliny
         List<Vector2d> regularFields = regularStrategy.getPreferredFields(this);
         for (int i = 0; i < dailyGrowth && !regularFields.isEmpty(); i++) {
             int index = (int) (Math.random() * regularFields.size());
             Vector2d position = regularFields.remove(index);
-            plants.put(position, new RegularPlant(position, 10)); // Energia 10
+            plants.put(position, new RegularPlant(position, energyValue)); // Energia 10
             mapChanged("Regular plant grown at: " + position);
         }
 
@@ -258,5 +258,29 @@ public class RectangularMap implements WorldMap {
         for (Animal child : newAnimals) {
             place(child);
         }
+    }
+    public Vector2d getRandomPosition() {
+        Random random = new Random();
+        int attempts = 0; // Licznik prób znalezienia pozycji
+        int maxAttempts = width * height; // Maksymalna liczba prób
+
+        while (attempts < maxAttempts) {
+            int x = random.nextInt(width); // Losowy x
+            int y = random.nextInt(height); // Losowy y
+            Vector2d position = new Vector2d(x, y);
+
+            if (!isOccupied(position)) {
+                return position; // Znaleziono niezajętą pozycję
+            }
+
+            attempts++;
+        }
+
+        throw new IllegalStateException("No free positions available on the map.");
+    }
+    public int countAnimals() {
+        return animals.values().stream()
+                .mapToInt(List::size)
+                .sum();
     }
 }

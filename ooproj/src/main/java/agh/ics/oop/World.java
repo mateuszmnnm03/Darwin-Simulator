@@ -10,39 +10,41 @@ import static agh.ics.oop.model.Animal.reproduce;
 
 public class World {
     public static void main(String[] args) throws IncorrectPositionException {
-        RectangularMap map = new RectangularMap(5, 5);
-        Animal animal = new Animal(new Vector2d(5, 2), List.of(2,4,6), 6);
-        map.place(animal);
-        map.move(animal);
-        map.move(animal);
-        System.out.println("Initial: " + animal.getPosition() + ", " + animal.getOrientation());
+        // Konfiguracja symulacji
+        List<String> configuration = List.of(
+                "height=10",
+                "width=10",
+                "initialPlants=5",
+                "plantEnergy=10",
+                "dailyPlantGrowth=1",
+                "growthVariant=equatorial",
+                "initialAnimals=10",
+                "animalEnergy=10",
+                "readyToReproduceEnergy=6",
+                "reproductionCost=3",
+                "minMutations=1",
+                "maxMutations=3",
+                "mutationVariant=random",
+                "genomeLength=5",
+                "behaviorVariant=predestined",
+                "maxDays=100"
+        );
+        // Tworzenie symulacji
+        Simulation simulation = new Simulation(configuration);
+        Thread simulationThread = new Thread(simulation);
+        System.out.println(simulation.toString());
+        simulationThread.start();
+        try {
+            simulationThread.join(); // Czekaj na zakończenie wątku
+        } catch (InterruptedException e) {
+            System.err.println("Main thread interrupted: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        }
+        System.out.println(simulation.toString());
 
-        // Test zapętlenia poziomego
-        map.move(animal); // Przejście na (0, 2)
-        System.out.println("After horizontal wrapping: " + animal.getPosition());
-
-
-        // Ruch na północ (blokada pionowa)
-        animal = new Animal(new Vector2d(2, 0), List.of(1,3,2),8);
-        map.place(animal);
-        map.move(animal); // Próba wyjścia poza mapę
-        System.out.println("After vertical block: " + animal.getPosition() + ", " + animal.getOrientation());
-
-        // Test dailyMove
-        System.out.println("");
-        RectangularMap map2 = new RectangularMap(10,10);
-        Animal animal1 = new Animal(new Vector2d(1, 2), List.of(1,3,2,1),80);
-        map2.place(animal1);
-
-//         //Test reproduce
-        Animal animal2 = new Animal(new Vector2d(2, 2), List.of(1,3,2,5,7,2,1),80);
-        map2.place(animal2);
-        Animal animal3 = new Animal(new Vector2d(2, 2), List.of(2,2,1,4,4,6,6),80);
-        map2.place(animal3);
-        Animal child = reproduce(animal2, animal3, map2,20);
-
-      }
-    public static void run(List<MoveDirection> commands){
+        System.out.println("Symulacja zakończona w World.main.");
+    }
+    public static void un(List<MoveDirection> commands){
         String result;
         for (MoveDirection direction: commands){
             result=switch (direction){
