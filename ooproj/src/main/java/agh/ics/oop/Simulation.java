@@ -10,7 +10,6 @@ import java.util.Random;
 
 public class Simulation implements Runnable {
     private final RectangularMap map;
-    private final List<Animal> animals = new ArrayList<>();
     private GrowthStrategy regularStrategy;
     private GrowthStrategy richStrategy;
     private int dailyPlantGrowth;
@@ -65,7 +64,6 @@ public class Simulation implements Runnable {
                 List<Integer> genome = generateRandomGenome(genomeLength);
                 Animal animal = new Animal(map.getRandomPosition(), genome,initialAnimalEnergy);
                 map.place(animal);
-                animals.add(animal);
             } catch (IncorrectPositionException e) {
                 e.printStackTrace();
             }
@@ -103,14 +101,19 @@ public class Simulation implements Runnable {
 
 
     private void simulateDay() {
-        map.removeDeadAnimals();
-        for (Animal animal : animals) {
+        map.removeDeadAnimals(currentDay);
+
+        Map<Vector2d, List<Animal>> animals = map.getAnimals();
+        List<Animal> allAnimals = new ArrayList<>();
+        animals.values().forEach(allAnimals::addAll); // Skopiuj wszystkie zwierzęta do nowej listy
+        for (Animal animal : allAnimals) {
             try {
-                map.move(animal);
+                map.move(animal); // Ruch zwierzęcia
             } catch (IncorrectPositionException e) {
                 System.err.println("Animal movement failed: " + e.getMessage());
             }
         }
+
         map.feedAnimals();
         try {
             map.reproduceAnimals(readyToReproduceEnergy, reproductionCost);
@@ -120,13 +123,57 @@ public class Simulation implements Runnable {
         map.growPlants(dailyPlantGrowth, regularStrategy, richStrategy,plantEnergy);
     }
 
+    public void displayStatistics() {
+        System.out.println("Statystyki symulacji:");
+        System.out.println("Liczba wszystkich zwierząt: " + map.countAnimals());
+        System.out.println("Liczba wszystkich roślin: " + map.getNumberOfPlants());
+        System.out.println("Liczba wolnych pól: " + map.getNumberOfFreeFields());
+        System.out.println("Najpopularniejszy genotyp: " + map.getMostPopularGenotype());
+        System.out.println(String.format("Średni poziom energii żyjących zwierząt: %.2f", map.getAverageEnergy()));
+        System.out.println(String.format("Średnia długość życia martwych zwierząt: %.2f", map.getAverageLifespanForDeadAnimals()));
+        System.out.println(String.format("Średnia liczba dzieci dla żyjących zwierząt: %.2f", map.getAverageNumberOfChildren()));
+    }
+    public void getRandomAnimalStatistic() {
+        // Pobieranie wszystkich zwierząt na mapie
+        Map<Vector2d, List<Animal>> animalsMap = map.getAnimals();
+        List<Animal> allAnimals = new ArrayList<>();
+        animalsMap.values().forEach(allAnimals::addAll);
+
+        // Sprawdzenie, czy są jakiekolwiek zwierzęta
+        if (allAnimals.isEmpty()) {
+            System.out.println("Na mapie nie ma żadnych zwierząt.");
+            return;
+        }
+
+        // Losowanie zwierzęcia
+        Random random = new Random();
+        Animal randomAnimal = allAnimals.get(random.nextInt(allAnimals.size()));
+
+        // Wyświetlenie statystyk wybranego zwierzęcia
+        System.out.println("Statystyki losowego zwierzęcia:");
+        randomAnimal.showStatistics();
+    }
+
+    public void getRandomDeadAnimalStatistics() {
+        // Pobranie listy martwych zwierząt
+        List<Animal> deadAnimals = map.getDeadAnimals();
+
+        // Sprawdzenie, czy lista martwych zwierząt jest pusta
+        if (deadAnimals.isEmpty()) {
+            System.out.println("Nie znaleziono martwych zwierząt.");
+            return;
+        }
+
+        // Wybór losowego martwego zwierzaka
+        Random random = new Random();
+        Animal selectedAnimal = deadAnimals.get(random.nextInt(deadAnimals.size()));
+        selectedAnimal.showStatistics();
+    }
+
+
     @Override
     public String toString() {
         return map.toString() + "\nLiczba zwierząt na mapie: " + map.countAnimals();
-
     }
 
-    public List<Animal> getAnimals() {
-        return List.copyOf(animals);
-    }
 }

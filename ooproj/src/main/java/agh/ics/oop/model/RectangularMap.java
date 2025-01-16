@@ -8,7 +8,8 @@ import static agh.ics.oop.model.Animal.reproduce;
 
 public class RectangularMap implements WorldMap {
     private final List<MapChangeListener> observers = new ArrayList<>();
-    protected final Map<Vector2d, List<Animal>> animals = new HashMap<>();
+    private final Map<Vector2d, List<Animal>> animals = new HashMap<>();
+    private final List<Animal> deadAnimals = new ArrayList<>();
     private final Map<Vector2d, AbstractPlant> plants = new HashMap<>();
     private final int width;
     private final int height;
@@ -94,7 +95,7 @@ public class RectangularMap implements WorldMap {
                 boolean canPlace = areaPositions.stream().allMatch(p -> !isOccupied(p));
 
                 if (canPlace) {
-                    RichPlant richPlant = new RichPlant(position, 20, areaSize);
+                    RichPlant richPlant = new RichPlant(position,2*energyValue, areaSize);
                     for (Vector2d p : areaPositions) {
                         plants.put(p, richPlant);
                     }
@@ -170,13 +171,15 @@ public class RectangularMap implements WorldMap {
         return mapVisualizer.draw(boundary.lowerBound(), boundary.upperBound());
     }
 
-    public void removeDeadAnimals() {
+    public void removeDeadAnimals(Integer deathDay) {
         List<Vector2d> positionsToRemove = new ArrayList<>();
 
         for (Map.Entry<Vector2d, List<Animal>> entry : animals.entrySet()) {
             List<Animal> animalList = entry.getValue();
             animalList.removeIf(animal -> {
                 if (animal.getEnergy() <= 0) {
+                    deadAnimals.add(animal);
+                    animal.setDeathDay(deathDay);
                     mapChanged("Animal died at position: " + animal.getPosition());
                     return true; // Zwierzę zostaje usunięte
                 }
@@ -213,6 +216,7 @@ public class RectangularMap implements WorldMap {
                 if (strongestAnimal != null) {
                     // Zwierzę zjada roślinę
                     strongestAnimal.changeEnergy(plant.getEnergyValue());
+                    strongestAnimal.increasePlantsEaten();
                     mapChanged("Plant eaten at position: " + position);
                     plantsToRemove.add(position); // Roślina zostaje usunięta
                 }
@@ -283,4 +287,68 @@ public class RectangularMap implements WorldMap {
                 .mapToInt(List::size)
                 .sum();
     }
+    public Map<Vector2d, List<Animal>> getAnimals() {
+        return animals;
+    }
+    public int getNumberOfPlants(){
+        return plants.size();
+    }
+
+    public int getNumberOfFreeFields() {
+        int totalFields = width * height;
+
+        // Zajęte pola to suma pól zajętych przez zwierzęta i rośliny (uwzględniając unikalne pozycje)
+        Set<Vector2d> occupiedPositions = new HashSet<>();
+        occupiedPositions.addAll(animals.keySet());
+        occupiedPositions.addAll(plants.keySet());
+
+        return totalFields - occupiedPositions.size();
+    }
+
+    public List<Integer> getMostPopularGenotype() {
+        Map<List<Integer>, Integer> genotypeCounts = new HashMap<>();
+
+        for (List<Animal> animalList : animals.values()) {
+            for (Animal animal : animalList) {
+                List<Integer> genome = animal.getGenome();
+                genotypeCounts.put(genome, genotypeCounts.getOrDefault(genome, 0) + 1);
+            }
+        }
+
+        int maxCount = genotypeCounts.values().stream().max(Integer::compare).orElse(0);
+        return genotypeCounts.entrySet().stream()
+                .filter(entry -> entry.getValue() == maxCount)
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElse(List.of());
+    }
+
+    public double getAverageEnergy() {
+        int totalEnergy = animals.values().stream()
+                .flatMap(List::stream)
+                .mapToInt(Animal::getEnergy)
+                .sum();
+        int totalAnimals = countAnimals();
+        return totalAnimals > 0 ? (double) totalEnergy / totalAnimals : 0.0;
+    }
+
+    public double getAverageLifespanForDeadAnimals() {
+        int totalDays = deadAnimals.stream().mapToInt(Animal::getDaysLived).sum();
+        int totalDead = deadAnimals.size();
+        return totalDead > 0 ? (double) totalDays / totalDead : 0.0;
+    }
+
+    public double getAverageNumberOfChildren() {
+        int totalChildren = animals.values().stream()
+                .flatMap(List::stream)
+                .mapToInt(Animal::getNumberOfChildren)
+                .sum();
+        int totalAnimals = countAnimals();
+        return totalAnimals > 0 ? (double) totalChildren / totalAnimals : 0.0;
+    }
+
+    public List<Animal> getDeadAnimals() {
+        return new ArrayList<>(deadAnimals); // Zwraca kopię listy martwych zwierząt
+    }
+
 }
