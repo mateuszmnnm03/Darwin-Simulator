@@ -16,12 +16,12 @@ public class World {
                 "width=10",
                 "initialPlants=5",
                 "plantEnergy=10",
-                "dailyPlantGrowth=1",
+                "dailyPlantGrowth=4",
                 "growthVariant=equatorial",
                 "initialAnimals=10",
-                "animalEnergy=10",
-                "readyToReproduceEnergy=6",
-                "reproductionCost=3",
+                "animalEnergy=50",
+                "readyToReproduceEnergy=30",
+                "reproductionCost=15",
                 "minMutations=1",
                 "maxMutations=3",
                 "mutationVariant=random",
@@ -41,6 +41,10 @@ public class World {
             Thread.currentThread().interrupt();
         }
         System.out.println(simulation.toString());
+        simulation.displayStatistics();
+        simulation.getRandomAnimalStatistic();
+        System.out.println();
+        simulation.getRandomDeadAnimalStatistics();
 
         System.out.println("Symulacja zakończona w World.main.");
     }

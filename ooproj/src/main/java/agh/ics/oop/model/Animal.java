@@ -21,6 +21,12 @@ public class Animal implements WorldElement {
     private List<Integer> genome;
     private int activeGeneIndex;
 
+    private int daysLived=0; // Licznik dni życia
+    private int numberOfChildren; // Liczba bezpośrednich dzieci
+    private int numberOfDescendants;
+    private final List<Animal> parents = new ArrayList<>();
+    private int plantsEaten=0;// Liczba wszystkich potomków
+    private Integer deathDay = null; // Dzień, w którym zwierzę zmarło (null, jeśli żyje)
 
     public Animal() {
         this(new Vector2d(2, 2), List.of(1,2,3,4), 10);
@@ -130,14 +136,8 @@ public class Animal implements WorldElement {
         this.energy += value;
     }
 
-    public boolean isAlive() {
-        return this.energy > 0;
-    }
 
     public void dailyMove(WorldMap map) {
-        if (!isAlive()){
-            return;
-        }
 
         int gene = genome.get(activeGeneIndex);
         for (int i = 0; i < gene; i++) {
@@ -149,6 +149,7 @@ public class Animal implements WorldElement {
         activeGeneIndex = (activeGeneIndex + 1) % genome.size();
 
         changeEnergy(-1);
+        this.daysLived++;
     }
 
     public void eatPlant(int energyBoost) {
@@ -212,11 +213,86 @@ public class Animal implements WorldElement {
                 childGenome.set(index, newValue);
             }
         }
+        Animal child=new Animal(parent1.getPosition(), childGenome, childEnergy);
 
-        return new Animal(parent1.getPosition(), childGenome, childEnergy);
+        // Ustawianie przodków
+        child.parents.add(parent1);
+        child.parents.add(parent2);
+
+        // Aktualizacja statystyk rodziców
+        parent1.incrementNumberOfChildren();
+        parent2.incrementNumberOfChildren();
+
+        // Aktualizacja potomków dla przodków
+        updateDescendants(parent1, 1);
+        updateDescendants(parent2, 1);
+
+        return child;
     }
-    
+    // Rekurencyjna metoda aktualizująca liczbę potomków dla przodków
+    private static void updateDescendants(Animal ancestor, int count) {
+        ancestor.incrementNumberOfDescendants(count);
+        for (Animal parent : ancestor.getParents()) {
+            updateDescendants(parent, count);
+        }
+    }
 
+    //Statystyki
+    // Metoda wywoływana każdego dnia
+
+    public int getDaysLived() {
+        return daysLived;
+    }
+
+    public int getNumberOfChildren() {
+        return numberOfChildren;
+    }
+
+    public void incrementNumberOfChildren() {
+        this.numberOfChildren++;
+    }
+
+    public int getNumberOfDescendants() {
+        return numberOfDescendants;
+    }
+
+    public void incrementNumberOfDescendants(int count) {
+        this.numberOfDescendants += count;
+    }
+
+    public List<Animal> getParents() {
+        return parents;
+    }
+
+    public int getPlantsEaten() {
+        return plantsEaten;
+    }
+
+    public void increasePlantsEaten() {
+        this.plantsEaten++;
+    }
+    public Integer getDeathDay() {
+        return deathDay;
+    }
+
+    public void setDeathDay(int day) {
+        this.deathDay = day;
+    }
+
+    public void showStatistics() {
+        System.out.println("Statystyki zwierzęcia:");
+        System.out.println("Genom: " + genome);
+        System.out.println("Aktywna część genomu: " + activeGeneIndex);
+        System.out.println("Energia: " + energy);
+        System.out.println("Zjedzone rośliny: " + plantsEaten);
+        System.out.println("Liczba dzieci: " + numberOfChildren);
+        System.out.println("Liczba potomków: " + numberOfDescendants);
+        if (deathDay == null) {
+            System.out.println("Liczba dni życia: " + daysLived + " (zwierzę nadal żyje)");
+        } else {
+            System.out.println("Zwierzę zmarło dnia: " + deathDay);
+        }
+    }
 }
 
 
