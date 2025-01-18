@@ -11,9 +11,9 @@ public class Animal implements WorldElement {
 
       // Energia wymagana do rozmnażania
     // Energia przekazywana dziecku
-    private static MutationOption mutationOption = MutationOption.GENES_SWITCH;
-    private static int minMutations = 1;
-    private static int maxMutations = 3;
+    public static MutationOption mutationOption = MutationOption.PREDESTINED;
+    public static int minMutations = 1;
+    public static int maxMutations = 3;
 
     private  MapDirection orientation;
     private Vector2d position;
@@ -70,21 +70,21 @@ public class Animal implements WorldElement {
 
         switch (orientation) {
             case NORTH:
-                return "^";
+                return "N";
             case NORTHEAST:
-                return "↗";
+                return "NE";
             case EAST:
-                return ">";
+                return "E";
             case SOUTHEAST:
-                return "↘";
+                return "SE";
             case SOUTH:
-                return "v";
+                return "S";
             case SOUTHWEST:
-                return "↙";
+                return "SW";
             case WEST:
-                return "<";
+                return "W";
             case NORTHWEST:
-                return "↖";
+                return "NW";
             default:
                 return "?";
         }

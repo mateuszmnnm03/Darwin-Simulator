@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Random;
 
 public class Simulation implements Runnable {
+
+
     private final RectangularMap map;
     private GrowthStrategy regularStrategy;
     private GrowthStrategy richStrategy;
@@ -20,6 +22,11 @@ public class Simulation implements Runnable {
     private int plantEnergy;
     private int currentDay = 0;
     private final int maxDays; // Maksymalna liczba dni symulacji
+
+
+    public RectangularMap getMap() {
+        return map;
+    }
 
     public Simulation(List<String> configuration) {
         // 1. Parsowanie konfiguracji do mapy
@@ -49,6 +56,14 @@ public class Simulation implements Runnable {
                 this.richStrategy = new RichHarvestGrowth();
             }
             default -> throw new IllegalArgumentException("Unknown growth variant: " + growthVariant);
+        }
+
+        //Wariant mutacji
+        String mutationVariant = params.getOrDefault("mutationVariant", "predestined");
+        switch (mutationVariant) {
+            case "predestined" -> Animal.mutationOption = MutationOption.PREDESTINED;
+            case "random" -> Animal.mutationOption = MutationOption.FULLY_RANDOM;
+            case "switch" -> Animal.mutationOption = MutationOption.GENES_SWITCH;
         }
 
         // 3. Utworzenie mapy
