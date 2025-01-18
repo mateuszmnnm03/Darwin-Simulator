@@ -27,7 +27,7 @@ public class World {
                 "mutationVariant=switch",
                 "genomeLength=5",
                 "behaviorVariant=predestined",
-                "maxDays=100"
+                "maxDays=10"
         );
         // Tworzenie symulacji
         Simulation simulation = new Simulation(configuration);

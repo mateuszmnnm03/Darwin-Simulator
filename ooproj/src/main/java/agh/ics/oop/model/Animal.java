@@ -8,12 +8,11 @@ import java.util.Random;
 
 public class Animal implements WorldElement {
 
-
-      // Energia wymagana do rozmnażania
+    // Energia wymagana do rozmnażania
     // Energia przekazywana dziecku
-    public static MutationOption mutationOption = MutationOption.PREDESTINED;
-    public static int minMutations = 1;
-    public static int maxMutations = 3;
+    private static MutationOption mutationOption = MutationOption.PREDESTINED;
+    private static int minMutations = 1;
+    private static int maxMutations = 3;
 
     private  MapDirection orientation;
     private Vector2d position;
@@ -30,6 +29,10 @@ public class Animal implements WorldElement {
 
     public Animal() {
         this(new Vector2d(2, 2), List.of(1,2,3,4), 10);
+    }
+
+    public static void setMutationOption(MutationOption mutationOption) {
+        Animal.mutationOption = mutationOption;
     }
 
     public Animal(Vector2d position, List<Integer> genome, int energy) {

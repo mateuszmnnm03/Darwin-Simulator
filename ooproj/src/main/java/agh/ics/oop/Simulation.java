@@ -61,9 +61,9 @@ public class Simulation implements Runnable {
         //Wariant mutacji
         String mutationVariant = params.getOrDefault("mutationVariant", "predestined");
         switch (mutationVariant) {
-            case "predestined" -> Animal.mutationOption = MutationOption.PREDESTINED;
-            case "random" -> Animal.mutationOption = MutationOption.FULLY_RANDOM;
-            case "switch" -> Animal.mutationOption = MutationOption.GENES_SWITCH;
+            case "predestined" -> Animal.setMutationOption(MutationOption.PREDESTINED);
+            case "random" -> Animal.setMutationOption(MutationOption.FULLY_RANDOM);
+            case "switch" -> Animal.setMutationOption(MutationOption.GENES_SWITCH);
         }
 
         // 3. Utworzenie mapy
@@ -109,7 +109,17 @@ public class Simulation implements Runnable {
     public void run() {
         while (!Thread.currentThread().isInterrupted() && currentDay < maxDays) {
             simulateDay();
+            System.out.println("After day " + currentDay + ":");
+            System.out.println(this.toString());
             currentDay++; // Zwiększ licznik dni
+
+            try {
+                Thread.sleep(1500); // Opóźnienie 500 ms między dniami
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Symulacja została przerwana.");
+                break; // Jeśli wątek zostanie przerwany, zakończ symulację
+            }
         }
         System.out.println("Symulacja zakończona.");
     }
