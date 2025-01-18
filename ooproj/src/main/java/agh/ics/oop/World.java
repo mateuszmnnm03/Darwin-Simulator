@@ -24,10 +24,10 @@ public class World {
                 "reproductionCost=15",
                 "minMutations=1",
                 "maxMutations=3",
-                "mutationVariant=random",
+                "mutationVariant=switch",
                 "genomeLength=5",
                 "behaviorVariant=predestined",
-                "maxDays=100"
+                "maxDays=10"
         );
         // Tworzenie symulacji
         Simulation simulation = new Simulation(configuration);

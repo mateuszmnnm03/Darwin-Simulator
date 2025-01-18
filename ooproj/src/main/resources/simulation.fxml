@@ -15,11 +15,14 @@
 
     <top>
         <VBox spacing="10" alignment="CENTER">
+            <Label fx:id="descriptionLabel" text="Choose simulation configuration" />
             <HBox spacing="10" alignment="CENTER">
-                <TextField fx:id="directionsInput" promptText="Enter moves (e.g., f r l b)" />
-                <Button text="Start" onAction="#onSimulationStartClicked" />
+                <Button text="Equatorial Growth, Random Mutation" onAction="#onSimulationStartClickedEqRan" />
+                <Button text="Equatorial Growth, Switch Mutation" onAction="#onSimulationStartClickedEqSw" />
+                <Button text="Rich Plant, Random Mutation" onAction="#onSimulationStartClickedRichRan" />
+                <Button text="Rich Plant, Switch Mutation" onAction="#onSimulationStartClickedRichSw" />
             </HBox>
-            <Label fx:id="descriptionLabel" text="Move description will appear here." />
+
         </VBox>
     </top>
 
