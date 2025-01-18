@@ -102,12 +102,12 @@ public class SimulationPresenter implements MapChangeListener {
                     ImageView animalImageView = new ImageView(new Image(getClass().getResourceAsStream("/images/animal.png")));
                     animalImageView.setFitWidth(CELL_WIDTH); // Dopasowanie do rozmiaru komórki
                     animalImageView.setFitHeight(CELL_HEIGHT);
-                    mapGrid.add(animalImageView, x, y); // Dodajemy obrazek na siatkę w (1,1)
+                    mapGrid.add(animalImageView, x + 1, y + 1); // Dodajemy obrazek na siatkę w (1,1)
                 } else if (obj instanceof RegularPlant) {
                     ImageView plantImageView = new ImageView(new Image(getClass().getResourceAsStream("/images/plant.png")));
                     plantImageView.setFitWidth(CELL_WIDTH); // Dopasowanie do rozmiaru komórki
                     plantImageView.setFitHeight(CELL_HEIGHT);
-                    mapGrid.add(plantImageView, x, y); // Dodajemy obrazek na siatkę w (1,1)
+                    mapGrid.add(plantImageView, x + 1, y + 1); // Dodajemy obrazek na siatkę w (1,1)
                 }
             }
         }
@@ -172,7 +172,7 @@ public class SimulationPresenter implements MapChangeListener {
                 "mutationVariant=switch",
                 "genomeLength=5",
                 "behaviorVariant=predestined",
-                "maxDays=10"
+                "maxDays=30"
         );
         // Tworzenie symulacji
         Simulation simulation = new Simulation(configuration);
@@ -204,7 +204,7 @@ public class SimulationPresenter implements MapChangeListener {
                 "mutationVariant=random",
                 "genomeLength=5",
                 "behaviorVariant=predestined",
-                "maxDays=10"
+                "maxDays=30"
         );
         // Tworzenie symulacji
         Simulation simulation = new Simulation(configuration);
@@ -236,7 +236,7 @@ public class SimulationPresenter implements MapChangeListener {
                 "mutationVariant=switch",
                 "genomeLength=5",
                 "behaviorVariant=predestined",
-                "maxDays=10"
+                "maxDays=30"
         );
         // Tworzenie symulacji
         Simulation simulation = new Simulation(configuration);
