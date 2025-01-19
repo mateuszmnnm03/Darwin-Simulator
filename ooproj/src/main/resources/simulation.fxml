@@ -35,6 +35,12 @@
         <StackPane alignment="CENTER" style="-fx-padding: 20;">
             <!-- Mapa symulacji -->
             <GridPane fx:id="mapGrid" gridLinesVisible="true" visible="true" managed="true"/>
+            <HBox alignment="CENTER_RIGHT" spacing="50">
+                <Button fx:id="pauseButton" text="Pause" onAction="#onPauseClicked" style="-fx-font-size: 14px; -fx-pref-width: 250px; -fx-pref-height: 50px;"/>
+            </HBox>
+
+
+
 
             <!-- Statystyki symulacji (początkowo ukryte) -->
             <VBox fx:id="statisticsBox" alignment="CENTER" spacing="10"
