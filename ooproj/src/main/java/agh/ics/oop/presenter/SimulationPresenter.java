@@ -8,6 +8,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.HPos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -63,7 +64,12 @@ public class SimulationPresenter implements MapChangeListener {
     private TextField genomeLengthField;
     @FXML
     private TextField maxDaysField;
+    @FXML
+    private ScrollPane mapScrollPane;
+    private Animal selectedAnimal = null;
 
+    @FXML
+    private Label animalStatisticsLabel;
     // Pola prywatne na wybrany wariant Growth/Mutation
     private String selectedGrowthVariant;
     private String selectedMutationVariant;
@@ -104,8 +110,10 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     private void showMap(boolean show) {
-        mapGrid.setVisible(show);
-        mapGrid.setManaged(show);
+        mapScrollPane.setVisible(show);
+        mapScrollPane.setManaged(show);
+
+        // plus przycisk pauzy
         pauseButton.setVisible(show);
         pauseButton.setManaged(show);
     }
@@ -228,10 +236,14 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     public void showCurrStatistics(String stats) {
-        Platform.runLater(() -> {
-            currStatisticsLabel.setText(stats);  // Ustawiamy tekst statystyk
-            showCurrStatisticsBox(true);  // Upewniamy się, że okienko z statystykami jest widoczne
-        });
+        currStatisticsLabel.setText(stats);
+
+        if (selectedAnimal != null) {
+            animalStatisticsLabel.setText(selectedAnimal.getStatisticsString());
+        } else {
+            animalStatisticsLabel.setText("");
+        }
+        showCurrStatisticsBox(true);
     }
 
     private void drawMap() {
@@ -312,30 +324,35 @@ public class SimulationPresenter implements MapChangeListener {
 
     private void showObjectDetails(Vector2d position) {
         WorldElement obj = worldMap.objectsAt(position);
-
         if (obj == null) {
             return;
         }
 
-        String details = "Object at " + position.toString() + ":\n";
+        String details = "Object at " + position + ":\n";
 
-        if (obj instanceof Animal) {
-            Animal animal = (Animal) obj;
+        if (obj instanceof Animal animal) {
+            // Zapamiętujemy wybrane zwierzę:
+            selectedAnimal = animal;
+
             details += animal.getStatisticsString();
-        } else if (obj instanceof RegularPlant) {
-            RegularPlant plant = (RegularPlant) obj;
-            details += "Regular Plant\n";
-            details += "Energy: " + plant.getEnergyValue() + "\n";
-        } else if (obj instanceof RichPlant) {
-            RichPlant plant = (RichPlant) obj;
-            details += "Rich Plant\n";
-            details += "Energy: " + plant.getEnergyValue() + "\n";
-            details += "Area size: " + plant.getAreaSize() + "\n";
+        } else {
+            // Jeśli to roślina lub cokolwiek innego,
+            // możesz uznać, że nie ma wybranego zwierzęcia
+            selectedAnimal = null;
+
+            if (obj instanceof RegularPlant plant) {
+                details += "Regular Plant\nEnergy: " + plant.getEnergyValue();
+            } else if (obj instanceof RichPlant plant) {
+                details += "Rich Plant\nEnergy: " + plant.getEnergyValue()
+                        + "\nArea size: " + plant.getAreaSize();
+            }
         }
 
-        // Pokazujemy szczegóły w oknie statystyk
-        statisticsLabel.setText(details);
-        showStatisticsBox(true);
+//        // Pokazujemy szczegóły "na żywo" w statystykach (okienko wyskakujące)
+//        // – to możesz zostawić jeśli chcesz, albo usunąć, jeśli statystyki mają być
+//        //   tylko w prawym panelu.
+//        statisticsLabel.setText(details);
+//        showStatisticsBox(true);
     }
 
     @FXML

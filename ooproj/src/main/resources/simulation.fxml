@@ -2,18 +2,19 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.StackPane?>
 <BorderPane fx:controller="agh.ics.oop.presenter.SimulationPresenter"
             xmlns:fx="http://javafx.com/fxml"
             stylesheets="@css/style.css"
             minHeight="600.0" minWidth="900.0">
 
-    <!-- 1. Górna część: Wybór wariantu (Growth/Mutation) -->
+    <!-- Górna część: Wybór wariantu (Growth/Mutation) -->
     <top>
         <GridPane fx:id="optionsGrid"
                   alignment="CENTER"
@@ -42,11 +43,9 @@
         </GridPane>
     </top>
 
-    <!-- 2. Główna część (center): Tu będziemy przełączać między formularzem a mapą -->
     <center>
-        <!-- StackPane pozwala nam nakładać na siebie różne panele, np. mapę i statystyki -->
         <StackPane style="-fx-padding: 20;">
-            <!-- Formularz parametrów -->
+            <!-- Panel z formularzem parametrów -->
             <VBox fx:id="parametersBox"
                   spacing="10"
                   alignment="CENTER"
@@ -67,13 +66,15 @@
                 <Button text="Start Simulation" onAction="#onSimulationStart"/>
             </VBox>
 
-            <!-- Mapa z siatką -->
-            <GridPane fx:id="mapGrid"
-                      gridLinesVisible="true"
-                      visible="false"
-                      managed="false"/>
+            <!-- ScrollPane z siatką mapy -->
+            <ScrollPane fx:id="mapScrollPane"
+                        fitToWidth="true"
+                        fitToHeight="true"
+                        visible="false" managed="false">
+                <GridPane fx:id="mapGrid" gridLinesVisible="true"/>
+            </ScrollPane>
 
-            <!-- Przycisk pauzy w rogu -->
+            <!-- Przycisk pauzy (na wierzchu, w prawym górnym rogu) -->
             <Button fx:id="pauseButton"
                     text="Pause"
                     onAction="#onPauseClicked"
@@ -92,14 +93,14 @@
                          -fx-border-color: black;
                          -fx-border-width: 1;"
                   prefWidth="300" maxWidth="400" prefHeight="250" maxHeight="450">
-                <Button text="Close" onAction="#onCloseStatisticsClicked" />
+                <Button text="Close" onAction="#onCloseStatisticsClicked"/>
                 <Label text="Simulation Statistics"
                        style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
-                <Label fx:id="statisticsLabel" wrapText="true"
-                       style="-fx-font-size: 14px;"/>
+                <Label fx:id="statisticsLabel" wrapText="true" style="-fx-font-size: 14px;"/>
             </VBox>
         </StackPane>
     </center>
+
     <right>
         <VBox fx:id="currStatisticsBox"
               alignment="CENTER"
@@ -110,10 +111,9 @@
                      -fx-border-width: 1;">
             <Label text="Simulation Statistics"
                    style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
-            <Label fx:id="currStatisticsLabel" wrapText="true"
-                   style="-fx-font-size: 14px;"/>
+            <Label fx:id="currStatisticsLabel" wrapText="true" style="-fx-font-size: 14px;"/>
+            <!-- Nowy label na statystyki klikniętego zwierzęcia -->
+            <Label fx:id="animalStatisticsLabel" wrapText="true" style="-fx-font-size: 14px;"/>
         </VBox>
     </right>
-
 </BorderPane>
-
