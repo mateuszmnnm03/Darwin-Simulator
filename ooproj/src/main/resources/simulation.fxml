@@ -99,6 +99,20 @@
             </VBox>
         </StackPane>
     </center>
+    <right>
+        <VBox fx:id="currStatisticsBox"
+              alignment="CENTER"
+              spacing="10"
+              style="-fx-background-color: white;
+                     -fx-padding: 20;
+                     -fx-border-color: black;
+                     -fx-border-width: 1;">
+            <Label text="Simulation Statistics"
+                   style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <Label fx:id="currStatisticsLabel" wrapText="true"
+                   style="-fx-font-size: 14px;"/>
+        </VBox>
+    </right>
 
 </BorderPane>
 

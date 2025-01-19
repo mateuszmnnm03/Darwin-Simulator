@@ -2,13 +2,7 @@ package agh.ics.oop.presenter;
 
 import agh.ics.oop.Simulation;
 import agh.ics.oop.Vector2d;
-import agh.ics.oop.model.Animal;
-import agh.ics.oop.model.RegularPlant;
-import agh.ics.oop.model.RichPlant;
-import agh.ics.oop.model.WorldElement;
-import agh.ics.oop.model.WorldMap;
-import agh.ics.oop.model.MapChangeListener;
-import agh.ics.oop.model.RectangularMap;
+import agh.ics.oop.model.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
@@ -33,6 +27,10 @@ public class SimulationPresenter implements MapChangeListener {
     private GridPane mapGrid;           // Siatka (mapa) do rysowania symulacji
     @FXML
     private Button pauseButton;         // Przycisk pauzy
+    @FXML
+    private VBox currStatisticsBox;
+    @FXML
+    private Label currStatisticsLabel;
     @FXML
     private VBox statisticsBox;         // Okno/statystyki
     @FXML
@@ -81,9 +79,16 @@ public class SimulationPresenter implements MapChangeListener {
     private static final int CELL_HEIGHT = 40;
 
     // Opcjonalnie możemy załadować obrazy raz, np.:
-    private static final Image ANIMAL_IMAGE  = new Image("file:src/main/resources/images/animal.png");
-    private static final Image PLANT_IMAGE   = new Image("file:src/main/resources/images/plant.png");
-    private static final Image RICHPLANT_IMAGE = new Image("file:src/main/resources/images/richplant.png");
+    private static final Image ANIMAL_IMAGE = new Image(
+            SimulationPresenter.class.getResource("/images/animal.png").toExternalForm()
+    );
+    private static final Image PLANT_IMAGE = new Image(
+            SimulationPresenter.class.getResource("/images/plant.png").toExternalForm()
+    );
+    private static final Image RICHPLANT_IMAGE = new Image(
+            SimulationPresenter.class.getResource("/images/richplant.png").toExternalForm()
+    );
+
 
     // -----------------------------------------------
     // 1. Zmiana widoczności sekcji w UI
@@ -108,6 +113,11 @@ public class SimulationPresenter implements MapChangeListener {
     private void showStatisticsBox(boolean show) {
         statisticsBox.setVisible(show);
         statisticsBox.setManaged(show);
+    }
+
+    private void showCurrStatisticsBox(boolean show) {
+        currStatisticsBox.setVisible(show);
+        currStatisticsBox.setManaged(show);
     }
 
     // -----------------------------------------------
@@ -212,6 +222,15 @@ public class SimulationPresenter implements MapChangeListener {
             drawMap();
             // Możesz np. ustawić jakiś label, jeśli chcesz:
             // descriptionLabel.setText(message);
+            String stats = currentSimulation.getStatistics();  // Pobieramy statystyki
+            showCurrStatistics(stats);
+        });
+    }
+
+    public void showCurrStatistics(String stats) {
+        Platform.runLater(() -> {
+            currStatisticsLabel.setText(stats);  // Ustawiamy tekst statystyk
+            showCurrStatisticsBox(true);  // Upewniamy się, że okienko z statystykami jest widoczne
         });
     }
 
@@ -335,5 +354,6 @@ public class SimulationPresenter implements MapChangeListener {
         String text = field.getText();
         return (text == null || text.isBlank()) ? defaultValue : text;
     }
+
 
 }
