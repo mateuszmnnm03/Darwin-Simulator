@@ -6,6 +6,7 @@ import agh.ics.oop.model.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -26,6 +27,7 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     private GridPane mapGrid;
     private Simulation currentSimulation;
+    private Thread simulationThread;
 
     @FXML
     private GridPane optionsGrid;
@@ -36,6 +38,9 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     private Label statisticsLabel;
 
+    private boolean isPaused = false;
+    @FXML
+    private Button pauseButton;
 
 
     private static int CELL_WIDTH = 40;
@@ -133,6 +138,36 @@ public class SimulationPresenter implements MapChangeListener {
 
         });
     }
+
+    public void onPauseClicked() {
+        isPaused = !isPaused;
+        if (isPaused) {
+            pauseSimulation();
+            pauseButton.setText("Resume");  // Zmień tekst przycisku na "Resume"
+        } else {
+            resumeSimulation();
+            pauseButton.setText("Pause");   // Zmień tekst przycisku na "Pause"
+        }
+    }
+
+    private void pauseSimulation() {
+        // Zatrzymanie symulacji (możesz zatrzymać wątek, jeśli jest używany)
+        if (simulationThread != null && simulationThread.isAlive()) {
+            simulationThread.interrupt();  // Przerwanie wątku
+        }
+        System.out.println("Symulacja została zatrzymana.");
+    }
+
+    private void resumeSimulation() {
+        if (currentSimulation != null) {
+            simulationThread = new Thread(currentSimulation);
+            simulationThread.start();
+            System.out.println("Symulacja została wznowiona.");
+        }
+    }
+
+
+
     public void onSimulationStartClickedEqRan(){
 
         optionsGrid.setVisible(false);
@@ -157,14 +192,20 @@ public class SimulationPresenter implements MapChangeListener {
                 "maxDays=12"
         );
         // Tworzenie symulacji
-        Simulation simulation = new Simulation(configuration);
-        simulation.setPresenter(this);
+        currentSimulation = new Simulation(configuration);
+        currentSimulation.setPresenter(this);
 
 
-        RectangularMap recMap = simulation.getMap();
+        RectangularMap recMap = currentSimulation.getMap();
         setWorldMap(recMap);
         recMap.addObserver(this);
-        SimulationEngine engine = new SimulationEngine(List.of(simulation));
+
+        if (simulationThread == null || !simulationThread.isAlive()) {
+            simulationThread = new Thread(currentSimulation);
+            simulationThread.start();
+        }
+
+        SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
         engine.runAsync();
 
     }

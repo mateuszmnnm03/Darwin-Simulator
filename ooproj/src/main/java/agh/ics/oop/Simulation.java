@@ -31,6 +31,11 @@ public class Simulation implements Runnable {
         this.presenter = presenter;
     }
 
+    private boolean isPaused = false;
+    public void setPaused(boolean paused) {
+        this.isPaused = paused;
+    }
+
 
     public RectangularMap getMap() {
         return map;
@@ -116,17 +121,22 @@ public class Simulation implements Runnable {
     @Override
     public void run() {
         while (!Thread.currentThread().isInterrupted() && currentDay < maxDays) {
-            simulateDay();
-            System.out.println("After day " + currentDay + ":");
-            System.out.println(this.toString());
-            currentDay++; // Zwiększ licznik dni
-
+            if (!isPaused) {
+                simulateDay();  // Jeśli nie jest pauza, wykonaj dzień
+            } else {
+                try {
+                    Thread.sleep(500);  // Czekaj, gdy wstrzymane
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+            currentDay++;  // Zwiększ licznik dni
             try {
-                Thread.sleep(1100); // Opóźnienie 500 ms między dniami
+                Thread.sleep(1100);  // Opóźnienie między dniami
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                System.out.println("Symulacja została przerwana.");
-                break; // Jeśli wątek zostanie przerwany, zakończ symulację
+                break;
             }
         }
         System.out.println("Symulacja zakończona.");
