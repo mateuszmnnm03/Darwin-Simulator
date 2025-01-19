@@ -18,6 +18,8 @@ public class RichPlant extends AbstractPlant {
         return energyValue;
     }
 
+
+
     @Override
     public String toString() {
         return "R";

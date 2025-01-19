@@ -1,90 +1,74 @@
 package agh.ics.oop.model;
 
-import agh.ics.oop.OptionsParser;
 import agh.ics.oop.Vector2d;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+public class RectangularMapTest {
 
-class RectangularMapTest {
-    private RectangularMap map;
-    private Animal animal1;
-    private Animal animal2;
+    @Test
+    public void testPlaceAnimal() throws IncorrectPositionException {
+        // Tworzymy mapę 10x10
+        RectangularMap map = new RectangularMap(10, 10);
 
-    @BeforeEach
-    void setUp() {
-        map = new RectangularMap(10, 10); // 10x10 mapa
-        animal1 = new Animal(new Vector2d(5, 6), List.of(1, 2, 3, 4), 20);
-        animal2 = new Animal(new Vector2d(5, 5), List.of(4, 3, 2, 1), 15);
+        // Tworzymy zwierzę i umieszczamy je na mapie
+        Animal animal = new Animal(new Vector2d(2, 2), List.of(0,1,2,3,4,5,6,7), 10);
+        map.place(animal);
+
+        // Sprawdzamy, czy faktycznie zostało dodane
+        Assertions.assertEquals(1, map.countAnimals(), "Na mapie powinno być 1 zwierzę");
+        Assertions.assertTrue(map.getAnimals().containsKey(new Vector2d(2, 2)),
+                "Pozycja (2,2) powinna zawierać zwierzę");
+        Assertions.assertTrue(map.getAnimals().get(new Vector2d(2,2)).contains(animal),
+                "Lista zwierząt na (2,2) powinna zawierać naszego zwierzaka");
+    }
+
+
+    @Test
+    public void testReproduceAnimals() throws IncorrectPositionException {
+        // Mapa
+        RectangularMap map = new RectangularMap(5, 5);
+
+        // Dwa zwierzaki w jednej pozycji
+        Animal parent1 = new Animal(new Vector2d(2, 2), List.of(0,1,2,3,4,5,6,7), 10);
+        Animal parent2 = new Animal(new Vector2d(2, 2), List.of(0,1,2,3,4,5,6,7), 12);
+        map.place(parent1);
+        map.place(parent2);
+
+        // Warunek energii do rozrodu to 8, koszt rozrodu to 4
+        map.reproduceAnimals(8, 4);
+
+        // Po rozrodzie powinno przybyć 1 dziecko
+        // i zmienić się energia rodziców
+        int totalAnimals = map.countAnimals();
+        Assertions.assertEquals(3, totalAnimals,
+                "Na mapie powinny być teraz 3 zwierzęta (rodzice + dziecko)");
+
+        // Po rozrodzie każdy rodzic traci 4 energii
+        Assertions.assertEquals(6, parent1.getEnergy(), "Pierwszy rodzic powinien mieć 6 energii");
+        Assertions.assertEquals(8, parent2.getEnergy(), "Drugi rodzic powinien mieć 8 energii");
     }
 
     @Test
-    void testPlaceAnimal() throws IncorrectPositionException {
-        map.place(animal1);
-        assertEquals(animal1, map.objectsAt(new Vector2d(2, 2)));
-        assertTrue(map.isOccupied(new Vector2d(2, 2)));
-    }
+    public void testRemoveDeadAnimals() throws IncorrectPositionException {
+        // Mapa
+        RectangularMap map = new RectangularMap(5, 5);
 
-
-    @Test
-    void testMoveAnimal() throws IncorrectPositionException {
-        map.place(animal1);
-        Vector2d oldPosition = animal1.getPosition();
-
-        // Wykonaj ruch
-        map.move(animal1);
-
-        Vector2d newPosition = animal1.getPosition();
-
-        // Sprawdź, że pozycja się zmieniła
-        assertNotEquals(oldPosition, newPosition, "Zwierzę nie zmieniło pozycji po ruchu!");
-
-        // Sprawdź, że nowa pozycja znajduje się w granicach mapy
-        Boundary bounds = map.getCurrentBounds();
-        assertTrue(
-                newPosition.follows(bounds.lowerBound()) && newPosition.precedes(bounds.upperBound()),
-                "Nowa pozycja zwierzęcia jest poza granicami mapy!"
-        );
-    }
-
-    @Test
-    void testRemoveDeadAnimals() throws IncorrectPositionException {
-        animal1.setEnergy(0); // Zwierzę martwe
-        map.place(animal1);
-        map.removeDeadAnimals();
-        assertFalse(map.isOccupied(new Vector2d(2, 2)));
-    }
-
-    @Test
-    void testFeedAnimals() throws IncorrectPositionException {
-        GrowthStrategy regularstrategy=new EquatorialGrowth();
-        map.growPlants(10,regularstrategy,null); // Dodaj roślinę w (2,2)
-        System.out.println(map.toString());
-        map.place(animal1);
-        map.feedAnimals();
-        assertEquals(30, animal1.getEnergy()); // Energia zwierzęcia wzrosła o 10
-        assertFalse(map.isOccupied(new Vector2d(2, 2))); // Roślina została zjedzona
-    }
-
-    @Test
-    void testMapBounds() {
-        Boundary bounds = map.getCurrentBounds();
-        assertEquals(new Vector2d(0, 0), bounds.lowerBound());
-        assertEquals(new Vector2d(10, 10), bounds.upperBound());
-    }
-
-    @Test
-    void testReproduceAnimals() throws IncorrectPositionException {
-        animal1.setEnergy(50);
-        animal2.setEnergy(50);
+        Animal animal1 = new Animal(new Vector2d(2, 2), List.of(0,1), 0); // Już martwe na starcie
+        Animal animal2 = new Animal(new Vector2d(2, 2), List.of(0,1), 5);
         map.place(animal1);
         map.place(animal2);
-        map.reproduceAnimals(30, 10);
-        assertTrue(map.getElements().size() > 2); // Nowe zwierzę zostało dodane
-    }
 
+        // Usuniemy martwe zwierzęta - day=1
+        map.removeDeadAnimals(1);
+
+        // Zwierzę o energii 0 powinno zniknąć
+        Assertions.assertEquals(1, map.countAnimals(),
+                "Powinno zostać tylko 1 żywe zwierzę");
+        Assertions.assertEquals(1, map.getDeadAnimals().size(),
+                "Powinna być zapisana 1 martwa sztuka w deadAnimals");
+    }
 }

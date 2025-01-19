@@ -198,62 +198,109 @@ public class RectangularMap implements WorldMap {
     }
 
     public void feedAnimals() {
-        List<Vector2d> plantsToRemove = new ArrayList<>();
+        // Mapa: obiekt rośliny -> lista wszystkich współrzędnych, na których ta roślina występuje
+        Map<AbstractPlant, List<Vector2d>> groupedPositions = new HashMap<>();
 
+        // Grupujemy wszystkie pola w zależności od tego, jaka roślina je zajmuje
         for (Map.Entry<Vector2d, AbstractPlant> entry : plants.entrySet()) {
             Vector2d position = entry.getKey();
             AbstractPlant plant = entry.getValue();
+            groupedPositions.computeIfAbsent(plant, k -> new ArrayList<>()).add(position);
+        }
 
-            // Jeśli na polu są zwierzęta
-            if (animals.containsKey(position)) {
-                List<Animal> animalList = animals.get(position);
+        // Zbierzemy do tej listy wszystkie pola, które należy usunąć (zjedzone rośliny)
+        Set<Vector2d> positionsToRemove = new HashSet<>();
 
-                // Znajdź zwierzę z największą energią
-                Animal strongestAnimal = animalList.stream()
-                        .max(Comparator.comparingInt(Animal::getEnergy))
-                        .orElse(null);
+        // Dla każdej rośliny (klucz = obiekt rośliny, wartość = lista wszystkich jej pól)
+        for (Map.Entry<AbstractPlant, List<Vector2d>> entry : groupedPositions.entrySet()) {
+            AbstractPlant plant = entry.getKey();
+            List<Vector2d> plantPositions = entry.getValue();
 
-                if (strongestAnimal != null) {
-                    // Zwierzę zjada roślinę
-                    strongestAnimal.changeEnergy(plant.getEnergyValue());
-                    strongestAnimal.increasePlantsEaten();
-                    mapChanged("Plant eaten at position: " + position);
-                    plantsToRemove.add(position); // Roślina zostaje usunięta
+            if (plant instanceof RichPlant richPlant) {
+                // Zbieramy wszystkie zwierzęta z całego obszaru (2x2) tej rośliny
+                List<Animal> animalsInArea = new ArrayList<>();
+                for (Vector2d pos : plantPositions) {
+                    List<Animal> tileAnimals = animals.get(pos);
+                    if (tileAnimals != null) {
+                        animalsInArea.addAll(tileAnimals);
+                    }
+                }
+
+                // Jeżeli w obszarze są jakieś zwierzęta, to wyłaniamy zwycięzcę wg reguł (energia→wiek→dzieci→losowo)
+                if (!animalsInArea.isEmpty()) {
+                    Animal winner = resolveConflict(animalsInArea);
+                    if (winner != null) {
+                        // Zwycięzca zjada RichPlant (i zyskuje jego energię)
+                        winner.changeEnergy(richPlant.getEnergyValue());
+                        winner.increasePlantsEaten();
+                        mapChanged("Rich plant eaten around " + richPlant.getPosition());
+
+                        // Usuwamy z mapy wszystkie pola należące do tej instancji RichPlant
+                        positionsToRemove.addAll(plantPositions);
+                    }
+                }
+            } else {
+                // Obsługa zwykłej rośliny (np. RegularPlant):
+                // Zwykle występuje na pojedynczym polu, ale iterujemy przez wszelkie w razie innych implementacji
+                for (Vector2d pos : plantPositions) {
+                    List<Animal> tileAnimals = animals.get(pos);
+                    if (tileAnimals != null && !tileAnimals.isEmpty()) {
+                        // Wybieramy zwycięzcę wg reguł (energia→wiek→dzieci→losowo)
+                        Animal winner = resolveConflict(tileAnimals);
+                        if (winner != null) {
+                            winner.changeEnergy(plant.getEnergyValue());
+                            winner.increasePlantsEaten();
+                            mapChanged("Regular plant eaten at: " + pos);
+                            positionsToRemove.add(pos);
+                        }
+                    }
                 }
             }
         }
 
-        for (Vector2d position : plantsToRemove) {
-            plants.remove(position);
+        // Na końcu usuwamy wszystkie rośliny, które zostały zjedzone
+        for (Vector2d pos : positionsToRemove) {
+            plants.remove(pos);
         }
     }
 
-    public void reproduceAnimals(int readyToReproduceEnergy,int reproduceCost) throws IncorrectPositionException {
+    public void reproduceAnimals(int readyToReproduceEnergy, int reproduceCost) throws IncorrectPositionException {
         List<Animal> newAnimals = new ArrayList<>();
 
         for (Map.Entry<Vector2d, List<Animal>> entry : animals.entrySet()) {
             Vector2d position = entry.getKey();
             List<Animal> animalList = entry.getValue();
 
-            // Tylko zwierzęta na danym polu
-            if (animalList.size() < 2) continue;
+            if (animalList.size() < 2) {
+                // Za mało zwierząt do rozrodu
+                continue;
+            }
 
-            // Znajdź dwa najsilniejsze zwierzęta
-            animalList.sort(Comparator.comparingInt(Animal::getEnergy).reversed());
-            Animal parent1 = animalList.get(0);
-            Animal parent2 = animalList.get(1);
+            // Tworzymy kopię listy, aby móc usunąć pierwszego wybranego rodzica:
+            List<Animal> copy = new ArrayList<>(animalList);
 
-            // Sprawdź, czy oboje rodzice mają wystarczającą energię
+            // 1. Wybieramy rodzica nr 1 (energia→wiek→dzieci→losowo)
+            Animal parent1 = resolveConflict(copy);
+            if (parent1 == null) continue;  // Brak kandydata
+
+            // Usuwamy go z kopii, by nie konkurował ze sobą samym
+            copy.remove(parent1);
+
+            // 2. Wybieramy rodzica nr 2
+            Animal parent2 = resolveConflict(copy);
+            if (parent2 == null) continue;  // Brak drugiego kandydata
+
+            // 3. Sprawdzamy, czy oboje mają wystarczającą energię do rozrodu
             if (parent1.getEnergy() >= readyToReproduceEnergy && parent2.getEnergy() >= readyToReproduceEnergy) {
-                // Wywołaj metodę reproduce w klasie Animal
-                Animal child = reproduce(parent1, parent2, this,reproduceCost);
+                // Tworzymy dziecko (metoda reproduce w klasie Animal)
+                Animal child = reproduce(parent1, parent2, this, reproduceCost);
+                // Obniżamy energię rodziców
                 parent1.changeEnergy(-reproduceCost);
                 parent2.changeEnergy(-reproduceCost);
-                // Dodaj dziecko do listy nowych zwierząt
+
                 if (child != null) {
                     newAnimals.add(child);
                     mapChanged("Animal born at position: " + position);
-
                 }
             }
         }
@@ -349,6 +396,51 @@ public class RectangularMap implements WorldMap {
 
     public List<Animal> getDeadAnimals() {
         return new ArrayList<>(deadAnimals); // Zwraca kopię listy martwych zwierząt
+    }
+
+    private Animal resolveConflict(List<Animal> candidates) {
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        // 1. Wybierz zwierzęta o maksymalnej energii
+        int maxEnergy = candidates.stream().mapToInt(Animal::getEnergy).max().orElse(Integer.MIN_VALUE);
+        List<Animal> filtered = new ArrayList<>();
+        for (Animal a : candidates) {
+            if (a.getEnergy() == maxEnergy) {
+                filtered.add(a);
+            }
+        }
+        if (filtered.size() == 1) {
+            return filtered.get(0);
+        }
+
+        // 2. Wybierz z nich zwierzęta o największej liczbie dni życia
+        int maxDays = filtered.stream().mapToInt(Animal::getDaysLived).max().orElse(Integer.MIN_VALUE);
+        List<Animal> filteredByDays = new ArrayList<>();
+        for (Animal a : filtered) {
+            if (a.getDaysLived() == maxDays) {
+                filteredByDays.add(a);
+            }
+        }
+        if (filteredByDays.size() == 1) {
+            return filteredByDays.get(0);
+        }
+
+        // 3. Wybierz z nich zwierzęta o największej liczbie dzieci
+        int maxChildren = filteredByDays.stream().mapToInt(Animal::getNumberOfChildren).max().orElse(Integer.MIN_VALUE);
+        List<Animal> filteredByChildren = new ArrayList<>();
+        for (Animal a : filteredByDays) {
+            if (a.getNumberOfChildren() == maxChildren) {
+                filteredByChildren.add(a);
+            }
+        }
+        if (filteredByChildren.size() == 1) {
+            return filteredByChildren.get(0);
+        }
+
+        // 4. Jeśli wciąż jest remis, wybierz losowo
+        Random random = new Random();
+        return filteredByChildren.get(random.nextInt(filteredByChildren.size()));
     }
 
 }
