@@ -14,6 +14,10 @@ public class RichPlant extends AbstractPlant {
         return areaSize;
     }
 
+    public int getEnergyValue() {
+        return energyValue;
+    }
+
     @Override
     public String toString() {
         return "R";

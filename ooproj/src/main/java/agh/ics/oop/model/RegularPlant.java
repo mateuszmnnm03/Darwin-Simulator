@@ -11,4 +11,8 @@ public class RegularPlant extends AbstractPlant {
     public String toString() {
         return "*";
     }
+
+    public int getEnergyValue() {
+        return energyValue;
+    }
 }

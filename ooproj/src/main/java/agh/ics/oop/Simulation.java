@@ -133,7 +133,7 @@ public class Simulation implements Runnable {
             }
             currentDay++;  // Zwiększ licznik dni
             try {
-                Thread.sleep(1100);  // Opóźnienie między dniami
+                Thread.sleep(1500);  // Opóźnienie między dniami
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;

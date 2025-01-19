@@ -284,27 +284,68 @@ public class SimulationPresenter implements MapChangeListener {
                 Vector2d position = new Vector2d(x, y);
                 WorldElement obj = worldMap.objectsAt(position);
 
-                if (obj instanceof Animal) {
-                    ImageView animalImageView = new ImageView(ANIMAL_IMAGE);
-                    animalImageView.setFitWidth(CELL_WIDTH);
-                    animalImageView.setFitHeight(CELL_HEIGHT);
-                    mapGrid.add(animalImageView, x - lowerLeft.x() + 1, upperRight.y() - y + 1);
-                } else if (obj instanceof RegularPlant) {
-                    ImageView plantImageView = new ImageView(PLANT_IMAGE);
-                    plantImageView.setFitWidth(CELL_WIDTH);
-                    plantImageView.setFitHeight(CELL_HEIGHT);
-                    mapGrid.add(plantImageView, x - lowerLeft.x() + 1, upperRight.y() - y + 1);
-                } else if (obj instanceof RichPlant) {
-                    ImageView richPlantImageView = new ImageView(RICHPLANT_IMAGE);
-                    richPlantImageView.setFitWidth(CELL_WIDTH);
-                    richPlantImageView.setFitHeight(CELL_HEIGHT);
-                    mapGrid.add(richPlantImageView, x - lowerLeft.x() + 1, upperRight.y() - y + 1);
+                if (obj != null) {
+                    ImageView imageView = null;
+
+                    if (obj instanceof Animal) {
+                        imageView = new ImageView(ANIMAL_IMAGE);
+                        imageView.setOnMouseClicked(event -> showObjectDetails(position));
+                    } else if (obj instanceof RegularPlant) {
+                        imageView = new ImageView(PLANT_IMAGE);
+                        imageView.setOnMouseClicked(event -> showObjectDetails(position));
+                    } else if (obj instanceof RichPlant) {
+                        imageView = new ImageView(RICHPLANT_IMAGE);
+                        imageView.setOnMouseClicked(event -> showObjectDetails(position));
+                    }
+
+                    if (imageView != null) {
+                        imageView.setFitWidth(CELL_WIDTH);
+                        imageView.setFitHeight(CELL_HEIGHT);
+                        mapGrid.add(imageView, x - lowerLeft.x() + 1, upperRight.y() - y + 1);
+                    }
                 }
             }
         }
         mapGrid.setGridLinesVisible(false);
         mapGrid.setGridLinesVisible(true);
     }
+
+    private void showObjectDetails(Vector2d position) {
+        WorldElement obj = worldMap.objectsAt(position);
+
+        if (obj == null) {
+            return;
+        }
+
+        String details = "Object at " + position.toString() + ":\n";
+
+        if (obj instanceof Animal) {
+            Animal animal = (Animal) obj;
+            details += "Animal\n";
+            details += "Energy: " + animal.getEnergy() + "\n";
+            details += "Genes: " + animal.getGenome().toString() + "\n";
+//            details += "Age: " + animal.getAge() + "\n";
+        } else if (obj instanceof RegularPlant) {
+            RegularPlant plant = (RegularPlant) obj;
+            details += "Regular Plant\n";
+            details += "Energy: " + plant.getEnergyValue() + "\n";
+        } else if (obj instanceof RichPlant) {
+            RichPlant plant = (RichPlant) obj;
+            details += "Rich Plant\n";
+            details += "Energy: " + plant.getEnergyValue() + "\n";
+            details += "Area size: " + plant.getAreaSize() + "\n";
+        }
+
+        // Pokazujemy szczegóły w oknie statystyk
+        statisticsLabel.setText(details);
+        showStatisticsBox(true);
+    }
+
+    @FXML
+    public void onCloseStatisticsClicked() {
+        showStatisticsBox(false); // Ukrywamy okno z danymi
+    }
+
 
     private void clearGrid() {
         // Usunięcie wszystkich dzieci oprócz 0 (jeśli tam jest cokolwiek),
