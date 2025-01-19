@@ -2,7 +2,13 @@ package agh.ics.oop.presenter;
 
 import agh.ics.oop.Simulation;
 import agh.ics.oop.Vector2d;
-import agh.ics.oop.model.*;
+import agh.ics.oop.model.Animal;
+import agh.ics.oop.model.RegularPlant;
+import agh.ics.oop.model.RichPlant;
+import agh.ics.oop.model.WorldElement;
+import agh.ics.oop.model.WorldMap;
+import agh.ics.oop.model.MapChangeListener;
+import agh.ics.oop.model.RectangularMap;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
@@ -14,32 +20,25 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SimulationPresenter implements MapChangeListener {
 
+    // --- FXML-injectowane elementy (z pliku .fxml) ---
+    @FXML
+    private GridPane optionsGrid;       // Wybór wariantu (Growth + Mutation)
+    @FXML
+    private VBox parametersBox;         // Formularz parametrów (Height, Width, itp.)
+    @FXML
+    private GridPane mapGrid;           // Siatka (mapa) do rysowania symulacji
+    @FXML
+    private Button pauseButton;         // Przycisk pauzy
+    @FXML
+    private VBox statisticsBox;         // Okno/statystyki
+    @FXML
+    private Label statisticsLabel;      // Etykieta wyświetlająca treść statystyk
 
-    public Button startSimulationButton;
-    private int counter=1;
-    private WorldMap worldMap;
-    @FXML
-    private TextField directionsInput;
-    @FXML Label descriptionLabel;
-    @FXML
-    private GridPane mapGrid;
-    private Simulation currentSimulation;
-    private Thread simulationThread;
-
-    @FXML
-    private GridPane optionsGrid;
-
-    @FXML
-    private VBox statisticsBox;
-
-    @FXML
-    private Label statisticsLabel;
-
-    @FXML
-    private VBox parametersBox;  // Box na resztę parametrów
+    // Pola do wprowadzania parametrów symulacji
     @FXML
     private TextField heightField;
     @FXML
@@ -67,41 +66,169 @@ public class SimulationPresenter implements MapChangeListener {
     @FXML
     private TextField maxDaysField;
 
+    // Pola prywatne na wybrany wariant Growth/Mutation
+    private String selectedGrowthVariant;
+    private String selectedMutationVariant;
+
+    // --- Pozostałe pola ---
+    private WorldMap worldMap;
+    private Simulation currentSimulation;
+    private Thread simulationThread;
     private boolean isPaused = false;
+
+    // Rozmiar kafelków w mapGrid
+    private static final int CELL_WIDTH = 40;
+    private static final int CELL_HEIGHT = 40;
+
+    // Opcjonalnie możemy załadować obrazy raz, np.:
+    private static final Image ANIMAL_IMAGE  = new Image("file:src/main/resources/images/animal.png");
+    private static final Image PLANT_IMAGE   = new Image("file:src/main/resources/images/plant.png");
+    private static final Image RICHPLANT_IMAGE = new Image("file:src/main/resources/images/richplant.png");
+
+    // -----------------------------------------------
+    // 1. Zmiana widoczności sekcji w UI
+    // -----------------------------------------------
+    private void showOptionsGrid(boolean show) {
+        optionsGrid.setVisible(show);
+        optionsGrid.setManaged(show);
+    }
+
+    private void showParametersBox(boolean show) {
+        parametersBox.setVisible(show);
+        parametersBox.setManaged(show);
+    }
+
+    private void showMap(boolean show) {
+        mapGrid.setVisible(show);
+        mapGrid.setManaged(show);
+        pauseButton.setVisible(show);
+        pauseButton.setManaged(show);
+    }
+
+    private void showStatisticsBox(boolean show) {
+        statisticsBox.setVisible(show);
+        statisticsBox.setManaged(show);
+    }
+
+    // -----------------------------------------------
+    // 2. Metody obsługujące wybór wariantu Growth/Mutation
+    // -----------------------------------------------
     @FXML
-    private Button pauseButton;
+    public void onVariantSelectedEqRan() {
+        onVariantSelected("equatorial", "random");
+    }
 
+    @FXML
+    public void onVariantSelectedEqSw() {
+        onVariantSelected("equatorial", "switch");
+    }
 
-    private static int CELL_WIDTH = 40;
-    private static int CELL_HEIGHT = 40;
+    @FXML
+    public void onVariantSelectedEqPred() {
+        onVariantSelected("equatorial", "predestined");
+    }
 
+    @FXML
+    public void onVariantSelectedRichRan() {
+        onVariantSelected("rich", "random");
+    }
+
+    @FXML
+    public void onVariantSelectedRichSw() {
+        onVariantSelected("rich", "switch");
+    }
+
+    @FXML
+    public void onVariantSelectedRichPred() {
+        onVariantSelected("rich", "predestined");
+    }
+
+    /**
+     * Metoda prywatna wywoływana z wyżej wymienionych,
+     * zapisuje wybrane warianty i przechodzi do okna konfiguracji.
+     */
+    private void onVariantSelected(String growthVariant, String mutationVariant) {
+        this.selectedGrowthVariant = growthVariant;
+        this.selectedMutationVariant = mutationVariant;
+
+        // Chowamy grid z przyciskami, pokazujemy parametry:
+        showOptionsGrid(false);
+        showParametersBox(true);
+    }
+
+    // -----------------------------------------------
+    // 3. Po wypełnieniu parametrów i kliknięciu Start
+    // -----------------------------------------------
+    @FXML
+    public void onSimulationStart() {
+        // Tworzymy listę konfiguracji
+        List<String> configuration = createConfiguration(selectedGrowthVariant, selectedMutationVariant);
+
+        // Tworzymy obiekt Simulation
+        currentSimulation = new Simulation(configuration);
+        currentSimulation.setPresenter(this);
+
+        // Pobieramy mapę i rejestrujemy słuchacza
+        RectangularMap rectMap = currentSimulation.getMap();
+        setWorldMap(rectMap);
+        rectMap.addObserver(this);
+
+        // Chowamy formularz, pokazujemy mapę
+        showParametersBox(false);
+        showMap(true);
+
+        // Uruchamiamy symulację w osobnym wątku
+        if (simulationThread == null || !simulationThread.isAlive()) {
+            simulationThread = new Thread(currentSimulation);
+            simulationThread.start();
+        }
+    }
+
+    // -----------------------------------------------
+    // 4. Obsługa pauzy
+    // -----------------------------------------------
+    @FXML
+    public void onPauseClicked() {
+        isPaused = !isPaused;
+        if (currentSimulation != null) {
+            currentSimulation.setPaused(isPaused);
+        }
+        pauseButton.setText(isPaused ? "Resume" : "Pause");
+    }
+
+    // -----------------------------------------------
+    // 5. Wyświetlanie i rysowanie mapy
+    // -----------------------------------------------
     public void setWorldMap(WorldMap worldMap) {
         this.worldMap = worldMap;
     }
 
-    private static final Image ANIMAL_IMAGE = new Image("file:src/main/resources/images/animal.png");
-    private static final Image PLANT_IMAGE = new Image("file:src/main/resources/images/plant.png");
-
-    private Image getAnimalImage() {
-        return ANIMAL_IMAGE;
+    /**
+     * Wywoływane przy zmianie mapy (np. w kolejnych dniach symulacji).
+     */
+    @Override
+    public void mapChanged(WorldMap worldMap, String message) {
+        Platform.runLater(() -> {
+            drawMap();
+            // Możesz np. ustawić jakiś label, jeśli chcesz:
+            // descriptionLabel.setText(message);
+        });
     }
 
-    private Image getPlantImage() {
-        return PLANT_IMAGE;
-    }
-
-    public void drawMap() {
+    private void drawMap() {
         if (worldMap == null) {
-            descriptionLabel.setText("Map is not initialized yet.");
             return;
         }
 
+        // 1. Czyścimy starą zawartość mapGrid
         clearGrid();
 
+        // 2. Ustalamy rozmiar siatki
         var bounds = worldMap.getCurrentBounds();
         var lowerLeft = bounds.lowerBound();
         var upperRight = bounds.upperBound();
 
+        // Dodajemy kolumny i wiersze (pierwsze na etykiety)
         mapGrid.getColumnConstraints().add(new ColumnConstraints(CELL_WIDTH));
         for (int x = lowerLeft.x(); x <= upperRight.x(); x++) {
             mapGrid.getColumnConstraints().add(new ColumnConstraints(CELL_WIDTH));
@@ -112,103 +239,79 @@ public class SimulationPresenter implements MapChangeListener {
             mapGrid.getRowConstraints().add(new RowConstraints(CELL_HEIGHT));
         }
 
+        // 3. Etykieta "y/x" (lewy górny róg)
         Label xyLabel = new Label("y/x");
         GridPane.setHalignment(xyLabel, HPos.CENTER);
         mapGrid.add(xyLabel, 0, 0);
 
+        // 4. Etykiety dla osi X
         for (int x = lowerLeft.x(); x <= upperRight.x(); x++) {
             Label xLabel = new Label(Integer.toString(x));
             GridPane.setHalignment(xLabel, HPos.CENTER);
             mapGrid.add(xLabel, x - lowerLeft.x() + 1, 0);
         }
 
+        // 5. Etykiety dla osi Y
         for (int y = lowerLeft.y(); y <= upperRight.y(); y++) {
             Label yLabel = new Label(Integer.toString(y));
             GridPane.setHalignment(yLabel, HPos.CENTER);
+            // Odwracamy indeks wiersza, żeby 0 było u dołu, a max na górze
             mapGrid.add(yLabel, 0, upperRight.y() - y + 1);
         }
 
+        // 6. Rysujemy obiekty (zwierzęta/rośliny)
         for (int x = lowerLeft.x(); x <= upperRight.x(); x++) {
             for (int y = lowerLeft.y(); y <= upperRight.y(); y++) {
                 Vector2d position = new Vector2d(x, y);
                 WorldElement obj = worldMap.objectsAt(position);
 
-                StackPane cell = new StackPane();
-                cell.setPrefSize(CELL_WIDTH, CELL_HEIGHT);
-
-
                 if (obj instanceof Animal) {
-                    ImageView animalImageView = new ImageView(new Image(getClass().getResourceAsStream("/images/animal.png")));
-                    animalImageView.setFitWidth(CELL_WIDTH); // Dopasowanie do rozmiaru komórki
+                    ImageView animalImageView = new ImageView(ANIMAL_IMAGE);
+                    animalImageView.setFitWidth(CELL_WIDTH);
                     animalImageView.setFitHeight(CELL_HEIGHT);
-                    mapGrid.add(animalImageView, x + 1, y + 1); // Dodajemy obrazek na siatkę w (1,1)
+                    mapGrid.add(animalImageView, x - lowerLeft.x() + 1, upperRight.y() - y + 1);
                 } else if (obj instanceof RegularPlant) {
-                    ImageView plantImageView = new ImageView(new Image(getClass().getResourceAsStream("/images/plant.png")));
-                    plantImageView.setFitWidth(CELL_WIDTH); // Dopasowanie do rozmiaru komórki
+                    ImageView plantImageView = new ImageView(PLANT_IMAGE);
+                    plantImageView.setFitWidth(CELL_WIDTH);
                     plantImageView.setFitHeight(CELL_HEIGHT);
-                    mapGrid.add(plantImageView, x + 1, y + 1); // Dodajemy obrazek na siatkę w (1,1)
-                }
-                else if (obj instanceof RichPlant) {
-                    ImageView richPlantImageView = new ImageView(new Image(getClass().getResourceAsStream("/images/richplant.png")));
-                    richPlantImageView.setFitWidth(CELL_WIDTH); // Dopasowanie do rozmiaru komórki
+                    mapGrid.add(plantImageView, x - lowerLeft.x() + 1, upperRight.y() - y + 1);
+                } else if (obj instanceof RichPlant) {
+                    ImageView richPlantImageView = new ImageView(RICHPLANT_IMAGE);
+                    richPlantImageView.setFitWidth(CELL_WIDTH);
                     richPlantImageView.setFitHeight(CELL_HEIGHT);
-                    mapGrid.add(richPlantImageView, x + 1, y + 1);
+                    mapGrid.add(richPlantImageView, x - lowerLeft.x() + 1, upperRight.y() - y + 1);
                 }
             }
         }
+        mapGrid.setGridLinesVisible(false);
+        mapGrid.setGridLinesVisible(true);
     }
 
+    private void clearGrid() {
+        // Usunięcie wszystkich dzieci oprócz 0 (jeśli tam jest cokolwiek),
+        // albo lepiej: usuń wszystko i kolumny/wiersze.
+        mapGrid.getChildren().clear();
+        mapGrid.getColumnConstraints().clear();
+        mapGrid.getRowConstraints().clear();
+    }
 
-    @Override
-    public void mapChanged(WorldMap worldMap, String message) {
+    // -----------------------------------------------
+    // 6. Wyświetlanie statystyk
+    // -----------------------------------------------
+    /**
+     * Wywoływane np. przez Simulation, gdy symulacja się kończy.
+     */
+    public void showStatistics(String stats) {
         Platform.runLater(() -> {
-            drawMap();
-            descriptionLabel.setText(message);
-
+            statisticsLabel.setText(stats);
+            showStatisticsBox(true);
         });
     }
 
-    public void onPauseClicked() {
-        isPaused = !isPaused;
-        if (isPaused) {
-            pauseSimulation();
-            pauseButton.setText("Resume");  // Zmień tekst przycisku na "Resume"
-        } else {
-            resumeSimulation();
-            pauseButton.setText("Pause");   // Zmień tekst przycisku na "Pause"
-        }
-    }
-
-    private void pauseSimulation() {
-        // Zatrzymanie symulacji (możesz zatrzymać wątek, jeśli jest używany)
-        if (simulationThread != null && simulationThread.isAlive()) {
-            simulationThread.interrupt();  // Przerwanie wątku
-        }
-        System.out.println("Symulacja została zatrzymana.");
-    }
-
-    private void resumeSimulation() {
-        if (currentSimulation != null) {
-            simulationThread = new Thread(currentSimulation);
-            simulationThread.start();
-            System.out.println("Symulacja została wznowiona.");
-        }
-    }
-
-    @FXML
-    public void onVariantSelected() {
-        // Pokaż formularz z resztą parametrów
-        parametersBox.setVisible(true);
-        parametersBox.setManaged(true);
-    }
-
-
-
-    private String getTextOrDefault(TextField field, String defaultValue) {
-        return field.getText().isEmpty() ? defaultValue : field.getText();
-    }
-
-    private List<String> createConfiguration(MutationOption mutationOption, GrowthVariant growthVariant) {
+    // -----------------------------------------------
+    // 7. Pomocnicze metody do tworzenia konfiguracji
+    // -----------------------------------------------
+    private List<String> createConfiguration(String growthVariant, String mutationVariant) {
         return List.of(
                 "height=" + getTextOrDefault(heightField, "10"),
                 "width=" + getTextOrDefault(widthField, "10"),
@@ -222,271 +325,15 @@ public class SimulationPresenter implements MapChangeListener {
                 "reproductionCost=" + getTextOrDefault(reproductionCostField, "15"),
                 "minMutations=" + getTextOrDefault(minMutationsField, "1"),
                 "maxMutations=" + getTextOrDefault(maxMutationsField, "3"),
-                "mutationVariant=" + mutationOption,
+                "mutationVariant=" + mutationVariant,
                 "genomeLength=" + getTextOrDefault(genomeLengthField, "5"),
                 "maxDays=" + getTextOrDefault(maxDaysField, "12")
         );
     }
 
-    public void onMutationAndGrowthSelected() {
-        parametersBox.setVisible(false);  // Show parameters form
-        parametersBox.setManaged(false);  // Make sure the form is managed by the layout
-        startSimulationButton.setVisible(true);  // Show the Start Simulation button
-        startSimulationButton.setManaged(true);
-    }
-
-    public void onSimulationStart() {
-        optionsGrid.setVisible(false);
-        mapGrid.setManaged(true);
-        mapGrid.setVisible(true);
-
-//        List<String> configuration = createConfiguration(MutationOption.valueOf(mutationVariant), GrowthVariant.valueOf(growthVariant));
-
-//        currentSimulation = new Simulation(configuration);
-//        RectangularMap recMap = currentSimulation.getMap();
-//        setWorldMap(recMap);
-//        recMap.addObserver(this);
-//
-//        SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
-//        engine.runAsync();
-    }
-
-    public void onSimulationStartClickedEqRan(){
-
-        optionsGrid.setVisible(false);
-        mapGrid.setManaged(true);
-        mapGrid.setVisible(true);
-
-        List<String> configuration = List.of(
-                "height=10",
-                "width=10",
-                "initialPlants=5",
-                "plantEnergy=10",
-                "dailyPlantGrowth=4",
-                "growthVariant=equatorial",
-                "initialAnimals=10",
-                "animalEnergy=50",
-                "readyToReproduceEnergy=30",
-                "reproductionCost=15",
-                "minMutations=1",
-                "maxMutations=3",
-                "mutationVariant=random",
-                "genomeLength=5",
-                "maxDays=12"
-        );
-
-        onVariantSelected();
-        onMutationAndGrowthSelected();
-        // Tworzenie symulacji
-        currentSimulation = new Simulation(configuration);
-        currentSimulation.setPresenter(this);
-
-
-        RectangularMap recMap = currentSimulation.getMap();
-        setWorldMap(recMap);
-        recMap.addObserver(this);
-
-        if (simulationThread == null || !simulationThread.isAlive()) {
-            simulationThread = new Thread(currentSimulation);
-            simulationThread.start();
-        }
-        SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
-        engine.runAsync();
-
-    }
-
-    public void onSimulationStartClickedEqSw(){
-
-        optionsGrid.setVisible(false);
-        mapGrid.setManaged(true);
-        mapGrid.setVisible(true);
-
-
-        List<String> configuration = List.of(
-                "height=10",
-                "width=10",
-                "initialPlants=5",
-                "plantEnergy=10",
-                "dailyPlantGrowth=4",
-                "growthVariant=equatorial",
-                "initialAnimals=10",
-                "animalEnergy=50",
-                "readyToReproduceEnergy=30",
-                "reproductionCost=15",
-                "minMutations=1",
-                "maxMutations=3",
-                "mutationVariant=switch",
-                "genomeLength=5",
-                "maxDays=12"
-        );
-        // Tworzenie symulacji
-        currentSimulation = new Simulation(configuration);
-
-        RectangularMap recMap = currentSimulation.getMap();
-        setWorldMap(recMap);
-        recMap.addObserver(this);
-//        Simulation simulation = new Simulation(animals,direcions,worldMap);
-        SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
-        engine.runAsync();
-    }
-
-    public void onSimulationStartClickedRichRan(){
-
-        optionsGrid.setVisible(false);
-        mapGrid.setManaged(true);
-        mapGrid.setVisible(true);
-
-
-        List<String> configuration = List.of(
-                "height=20",
-                "width=20",
-                "initialPlants=5",
-                "plantEnergy=10",
-                "dailyPlantGrowth=7",
-                "growthVariant=rich",
-                "initialAnimals=10",
-                "animalEnergy=50",
-                "readyToReproduceEnergy=30",
-                "reproductionCost=15",
-                "minMutations=1",
-                "maxMutations=3",
-                "mutationVariant=random",
-                "genomeLength=5",
-                "maxDays=12"
-        );
-
-
-        // Tworzenie symulacji
-        currentSimulation = new Simulation(configuration);
-
-        RectangularMap recMap = currentSimulation.getMap();
-        setWorldMap(recMap);
-        recMap.addObserver(this);
-        SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
-        engine.runAsync();
-    }
-
-    public void onSimulationStartClickedRichSw(){
-
-        optionsGrid.setVisible(false);
-        mapGrid.setManaged(true);
-        mapGrid.setVisible(true);
-
-
-        List<String> configuration = List.of(
-                "height=10",
-                "width=10",
-                "initialPlants=5",
-                "plantEnergy=10",
-                "dailyPlantGrowth=4",
-                "growthVariant=rich",
-                "initialAnimals=10",
-                "animalEnergy=50",
-                "readyToReproduceEnergy=30",
-                "reproductionCost=15",
-                "minMutations=1",
-                "maxMutations=3",
-                "mutationVariant=switch",
-                "genomeLength=5",
-                "maxDays=12"
-        );
-        // Tworzenie symulacji
-        currentSimulation = new Simulation(configuration);
-
-        RectangularMap recMap = currentSimulation.getMap();
-        setWorldMap(recMap);
-        recMap.addObserver(this);
-//        Simulation simulation = new Simulation(animals,direcions,worldMap);
-        SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
-        engine.runAsync();
-    }
-
-    public void onSimulationStartClickedEqPred(){
-
-        optionsGrid.setVisible(false);
-        mapGrid.setManaged(true);
-        mapGrid.setVisible(true);
-
-        List<String> configuration = List.of(
-                "height=10",
-                "width=10",
-                "initialPlants=5",
-                "plantEnergy=10",
-                "dailyPlantGrowth=4",
-                "growthVariant=equatorial",
-                "initialAnimals=10",
-                "animalEnergy=50",
-                "readyToReproduceEnergy=30",
-                "reproductionCost=15",
-                "minMutations=1",
-                "maxMutations=3",
-                "mutationVariant=predestined",
-                "genomeLength=5",
-                "maxDays=12"
-        );
-        // Tworzenie symulacji
-        currentSimulation = new Simulation(configuration);
-
-        RectangularMap recMap = currentSimulation.getMap();
-        setWorldMap(recMap);
-        recMap.addObserver(this);
-//        Simulation simulation = new Simulation(animals,direcions,worldMap);
-        SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
-        engine.runAsync();
-    }
-
-    public void onSimulationStartClickedRichPred(){
-
-        optionsGrid.setVisible(false);
-        mapGrid.setManaged(true);
-        mapGrid.setVisible(true);
-
-        List<String> configuration = List.of(
-                "height=10",
-                "width=10",
-                "initialPlants=5",
-                "plantEnergy=10",
-                "dailyPlantGrowth=4",
-                "growthVariant=rich",
-                "initialAnimals=10",
-                "animalEnergy=50",
-                "readyToReproduceEnergy=30",
-                "reproductionCost=15",
-                "minMutations=1",
-                "maxMutations=3",
-                "mutationVariant=predestined",
-                "genomeLength=5",
-                "maxDays=12"
-        );
-
-
-        // Tworzenie symulacji
-        currentSimulation = new Simulation(configuration);
-
-        RectangularMap recMap = currentSimulation.getMap();
-        setWorldMap(recMap);
-        recMap.addObserver(this);
-        SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
-        engine.runAsync();
-    }
-
-
-    public void showStatistics(String stats) {
-        Platform.runLater(() -> {
-//            mapGrid.setVisible(false);
-//            mapGrid.setManaged(false);
-            statisticsBox.setVisible(true);
-            statisticsBox.setManaged(true);
-            statisticsLabel.setText(stats);
-        });
-    }
-
-
-
-    private void clearGrid() {
-        mapGrid.getChildren().retainAll(mapGrid.getChildren().get(0));
-        mapGrid.getColumnConstraints().clear();
-        mapGrid.getRowConstraints().clear();
+    private String getTextOrDefault(TextField field, String defaultValue) {
+        String text = field.getText();
+        return (text == null || text.isBlank()) ? defaultValue : text;
     }
 
 }
