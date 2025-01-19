@@ -1,6 +1,8 @@
 package agh.ics.oop;
 
 import agh.ics.oop.model.*;
+import agh.ics.oop.presenter.SimulationPresenter;
+import javafx.application.Platform;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,6 +24,12 @@ public class Simulation implements Runnable {
     private int plantEnergy;
     private int currentDay = 0;
     private final int maxDays; // Maksymalna liczba dni symulacji
+
+    private SimulationPresenter presenter;
+
+    public void setPresenter(SimulationPresenter presenter) {
+        this.presenter = presenter;
+    }
 
 
     public RectangularMap getMap() {
@@ -114,7 +122,7 @@ public class Simulation implements Runnable {
             currentDay++; // Zwiększ licznik dni
 
             try {
-                Thread.sleep(1500); // Opóźnienie 500 ms między dniami
+                Thread.sleep(1100); // Opóźnienie 500 ms między dniami
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 System.out.println("Symulacja została przerwana.");
@@ -122,6 +130,11 @@ public class Simulation implements Runnable {
             }
         }
         System.out.println("Symulacja zakończona.");
+
+        String stats = getStatistics();
+        if (presenter != null) {
+            presenter.showStatistics(stats);
+        }
     }
 
 
@@ -158,6 +171,19 @@ public class Simulation implements Runnable {
         System.out.println(String.format("Średnia długość życia martwych zwierząt: %.2f", map.getAverageLifespanForDeadAnimals()));
         System.out.println(String.format("Średnia liczba dzieci dla żyjących zwierząt: %.2f", map.getAverageNumberOfChildren()));
     }
+    public String getStatistics() {
+        StringBuilder stats = new StringBuilder();
+        stats.append("Liczba wszystkich zwierząt: ").append(map.countAnimals()).append("\n");
+        stats.append("Liczba wszystkich roślin: ").append(map.getNumberOfPlants()).append("\n");
+        stats.append("Liczba wolnych pól: ").append(map.getNumberOfFreeFields()).append("\n");
+        stats.append("Najpopularniejszy genotyp: ").append(map.getMostPopularGenotype()).append("\n");
+        stats.append(String.format("Średni poziom energii żyjących zwierząt: %.2f", map.getAverageEnergy())).append("\n");
+        stats.append(String.format("Średnia długość życia martwych zwierząt: %.2f", map.getAverageLifespanForDeadAnimals())).append("\n");
+        stats.append(String.format("Średnia liczba dzieci dla żyjących zwierząt: %.2f", map.getAverageNumberOfChildren())).append("\n");
+
+        return stats.toString();
+    }
+
     public void getRandomAnimalStatistic() {
         // Pobieranie wszystkich zwierząt na mapie
         Map<Vector2d, List<Animal>> animalsMap = map.getAnimals();

@@ -1,0 +1,12 @@
+.root {
+    -fx-background-image: url("../images/background.jpg"); /* Ścieżka do obrazu */
+    -fx-background-size: cover;  /* Dostosowanie do okna */
+    -fx-background-position: center; /* Centrowanie obrazu */
+}
+#statisticsBox {
+    -fx-background-color: white;
+    -fx-padding: 20;
+    -fx-border-color: black;
+    -fx-border-width: 1;
+    -fx-border-radius: 5;
+}
