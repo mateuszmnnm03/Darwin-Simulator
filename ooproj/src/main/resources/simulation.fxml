@@ -28,6 +28,24 @@
                 <Button text="Rich Plant, Switch Mutation" onAction="#onSimulationStartClickedRichSw" style="-fx-font-size: 14px; -fx-pref-width: 250px; -fx-pref-height: 50px;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
                 <Button text="Rich Plant, No Mutation" onAction="#onSimulationStartClickedRichPred" style="-fx-font-size: 14px; -fx-pref-width: 250px; -fx-pref-height: 50px;" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
             </GridPane>
+
+            <VBox fx:id="parametersBox" spacing="10" visible="false" managed="false" style="-fx-padding: 20;">
+                <TextField fx:id="heightField" promptText="Height" />
+                <TextField fx:id="widthField" promptText="Width" />
+                <TextField fx:id="initialPlantsField" promptText="Initial Plants" />
+                <TextField fx:id="plantEnergyField" promptText="Plant Energy" />
+                <TextField fx:id="dailyPlantGrowthField" promptText="Daily Plant Growth" />
+                <TextField fx:id="initialAnimalsField" promptText="Initial Animals" />
+                <TextField fx:id="animalEnergyField" promptText="Animal Energy" />
+                <TextField fx:id="readyToReproduceEnergyField" promptText="Ready To Reproduce Energy" />
+                <TextField fx:id="reproductionCostField" promptText="Reproduction Cost" />
+                <TextField fx:id="minMutationsField" promptText="Min Mutations" />
+                <TextField fx:id="maxMutationsField" promptText="Max Mutations" />
+                <TextField fx:id="genomeLengthField" promptText="Genome Length" />
+                <TextField fx:id="maxDaysField" promptText="Max Days" />
+                <Button fx:id="startSimulationButton" text="Start Simulation" onAction="#onSimulationStart" />
+            </VBox>
+
         </VBox>
     </center>
     <bottom>
