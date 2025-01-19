@@ -344,21 +344,6 @@ public class SimulationPresenter implements MapChangeListener {
         engine.runAsync();
     }
 
-    private void updateCellSize() {
-        double maxWidth = mapGrid.getWidth();   // Maksymalna szerokość dostępna dla siatki
-        double maxHeight = mapGrid.getHeight(); // Maksymalna wysokość dostępna dla siatki
-
-        int mapWidth = worldMap.getCurrentBounds().upperBound().x() + 1;
-        int mapHeight = worldMap.getCurrentBounds().upperBound().y() + 1;
-
-        CELL_WIDTH = (int) Math.max(20, Math.min(50, maxWidth / mapWidth));
-        CELL_HEIGHT = (int) Math.max(20, Math.min(50, maxHeight / mapHeight));
-    }
-
-
-    public void updateSimulationEnd() {
-        descriptionLabel.setText("Symulacja zakończona!");
-    }
 
     public void showStatistics(String stats) {
         Platform.runLater(() -> {
