@@ -12,13 +12,13 @@ import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
-import javafx.scene.text.Font;
 
 import java.util.List;
 
 public class SimulationPresenter implements MapChangeListener {
 
 
+    public Button startSimulationButton;
     private int counter=1;
     private WorldMap worldMap;
     @FXML
@@ -37,6 +37,35 @@ public class SimulationPresenter implements MapChangeListener {
 
     @FXML
     private Label statisticsLabel;
+
+    @FXML
+    private VBox parametersBox;  // Box na resztę parametrów
+    @FXML
+    private TextField heightField;
+    @FXML
+    private TextField widthField;
+    @FXML
+    private TextField initialPlantsField;
+    @FXML
+    private TextField plantEnergyField;
+    @FXML
+    private TextField dailyPlantGrowthField;
+    @FXML
+    private TextField initialAnimalsField;
+    @FXML
+    private TextField animalEnergyField;
+    @FXML
+    private TextField readyToReproduceEnergyField;
+    @FXML
+    private TextField reproductionCostField;
+    @FXML
+    private TextField minMutationsField;
+    @FXML
+    private TextField maxMutationsField;
+    @FXML
+    private TextField genomeLengthField;
+    @FXML
+    private TextField maxDaysField;
 
     private boolean isPaused = false;
     @FXML
@@ -166,7 +195,61 @@ public class SimulationPresenter implements MapChangeListener {
         }
     }
 
+    @FXML
+    public void onVariantSelected() {
+        // Pokaż formularz z resztą parametrów
+        parametersBox.setVisible(true);
+        parametersBox.setManaged(true);
+    }
 
+
+
+    private String getTextOrDefault(TextField field, String defaultValue) {
+        return field.getText().isEmpty() ? defaultValue : field.getText();
+    }
+
+    private List<String> createConfiguration(MutationOption mutationOption, GrowthVariant growthVariant) {
+        return List.of(
+                "height=" + getTextOrDefault(heightField, "10"),
+                "width=" + getTextOrDefault(widthField, "10"),
+                "initialPlants=" + getTextOrDefault(initialPlantsField, "5"),
+                "plantEnergy=" + getTextOrDefault(plantEnergyField, "10"),
+                "dailyPlantGrowth=" + getTextOrDefault(dailyPlantGrowthField, "4"),
+                "growthVariant=" + growthVariant,
+                "initialAnimals=" + getTextOrDefault(initialAnimalsField, "10"),
+                "animalEnergy=" + getTextOrDefault(animalEnergyField, "50"),
+                "readyToReproduceEnergy=" + getTextOrDefault(readyToReproduceEnergyField, "30"),
+                "reproductionCost=" + getTextOrDefault(reproductionCostField, "15"),
+                "minMutations=" + getTextOrDefault(minMutationsField, "1"),
+                "maxMutations=" + getTextOrDefault(maxMutationsField, "3"),
+                "mutationVariant=" + mutationOption,
+                "genomeLength=" + getTextOrDefault(genomeLengthField, "5"),
+                "maxDays=" + getTextOrDefault(maxDaysField, "12")
+        );
+    }
+
+    public void onMutationAndGrowthSelected() {
+        parametersBox.setVisible(false);  // Show parameters form
+        parametersBox.setManaged(false);  // Make sure the form is managed by the layout
+        startSimulationButton.setVisible(true);  // Show the Start Simulation button
+        startSimulationButton.setManaged(true);
+    }
+
+    public void onSimulationStart() {
+        optionsGrid.setVisible(false);
+        mapGrid.setManaged(true);
+        mapGrid.setVisible(true);
+
+//        List<String> configuration = createConfiguration(MutationOption.valueOf(mutationVariant), GrowthVariant.valueOf(growthVariant));
+
+//        currentSimulation = new Simulation(configuration);
+//        RectangularMap recMap = currentSimulation.getMap();
+//        setWorldMap(recMap);
+//        recMap.addObserver(this);
+//
+//        SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
+//        engine.runAsync();
+    }
 
     public void onSimulationStartClickedEqRan(){
 
@@ -191,6 +274,9 @@ public class SimulationPresenter implements MapChangeListener {
                 "genomeLength=5",
                 "maxDays=12"
         );
+
+        onVariantSelected();
+        onMutationAndGrowthSelected();
         // Tworzenie symulacji
         currentSimulation = new Simulation(configuration);
         currentSimulation.setPresenter(this);
@@ -204,7 +290,6 @@ public class SimulationPresenter implements MapChangeListener {
             simulationThread = new Thread(currentSimulation);
             simulationThread.start();
         }
-
         SimulationEngine engine = new SimulationEngine(List.of(currentSimulation));
         engine.runAsync();
 
