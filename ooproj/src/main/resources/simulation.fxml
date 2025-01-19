@@ -8,27 +8,45 @@
 <?import javafx.scene.layout.VBox?>
 
 <?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.StackPane?>
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="agh.ics.oop.presenter.SimulationPresenter"
-            minHeight="550.0" minWidth="850.0">
-
-    <top>
-        <VBox spacing="10" alignment="CENTER">
-            <Label fx:id="descriptionLabel" text="Choose simulation configuration" />
-            <HBox spacing="10" alignment="CENTER">
-                <Button text="Equatorial Growth, Random Mutation" onAction="#onSimulationStartClickedEqRan" />
-                <Button text="Equatorial Growth, Switch Mutation" onAction="#onSimulationStartClickedEqSw" />
-                <Button text="Rich Plant, Random Mutation" onAction="#onSimulationStartClickedRichRan" />
-                <Button text="Rich Plant, Switch Mutation" onAction="#onSimulationStartClickedRichSw" />
-            </HBox>
-
-        </VBox>
-    </top>
-
+            minHeight="550.0" minWidth="850.0"
+            stylesheets="@css/style.css">
     <center>
-        <GridPane fx:id="mapGrid" gridLinesVisible="true" style="-fx-alignment: center;"/>
+        <!-- VBox jako główny kontener dla przycisków -->
+        <VBox spacing="20" alignment="CENTER" style="-fx-padding: 20;">
+            <Label fx:id="descriptionLabel" text="Choose simulation configuration" style="-fx-font-size: 16px;" />
+
+            <!-- GridPane dla przycisków z równym rozmieszczeniem -->
+            <GridPane fx:id="optionsGrid" hgap="10" vgap="10" alignment="CENTER" style="-fx-padding: 20;">
+                <Button text="Equatorial Growth, Random Mutation" onAction="#onSimulationStartClickedEqRan" style="-fx-font-size: 14px; -fx-pref-width: 250px; -fx-pref-height: 50px;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <Button text="Equatorial Growth, Switch Mutation" onAction="#onSimulationStartClickedEqSw" style="-fx-font-size: 14px; -fx-pref-width: 250px; -fx-pref-height: 50px;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <Button text="Equatorial Growth, No Mutation" onAction="#onSimulationStartClickedEqPred" style="-fx-font-size: 14px; -fx-pref-width: 250px; -fx-pref-height: 50px;" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                <Button text="Rich Plant, Random Mutation" onAction="#onSimulationStartClickedRichRan" style="-fx-font-size: 14px; -fx-pref-width: 250px; -fx-pref-height: 50px;" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <Button text="Rich Plant, Switch Mutation" onAction="#onSimulationStartClickedRichSw" style="-fx-font-size: 14px; -fx-pref-width: 250px; -fx-pref-height: 50px;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                <Button text="Rich Plant, No Mutation" onAction="#onSimulationStartClickedRichPred" style="-fx-font-size: 14px; -fx-pref-width: 250px; -fx-pref-height: 50px;" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+            </GridPane>
+        </VBox>
     </center>
+    <bottom>
+        <!-- Kontener na mapę symulacji -->
+        <StackPane alignment="CENTER" style="-fx-padding: 20;">
+            <!-- Mapa symulacji -->
+            <GridPane fx:id="mapGrid" gridLinesVisible="true" visible="true" managed="true"/>
 
+            <!-- Statystyki symulacji (początkowo ukryte) -->
+            <VBox fx:id="statisticsBox" alignment="CENTER" spacing="10"
+                  visible="false" managed="false"
+                  style="-fx-background-color: white; -fx-padding: 20;
+                  -fx-border-color: black; -fx-border-width: 1;"
+                  prefWidth="400" maxWidth="400" prefHeight="300" maxHeight="300">
+                <Label text="Simulation Statistics" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                <Label fx:id="statisticsLabel" wrapText="true" style="-fx-font-size: 14px;"/>
+            </VBox>
+        </StackPane>
 
+    </bottom>
 </BorderPane>
+
