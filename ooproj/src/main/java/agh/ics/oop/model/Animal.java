@@ -296,6 +296,25 @@ public class Animal implements WorldElement {
             System.out.println("Zwierzę zmarło dnia: " + deathDay);
         }
     }
+
+    public String getStatisticsString() {
+        StringBuilder stats = new StringBuilder();
+        stats.append("Statystyki zwierzęcia:\n");
+        stats.append("Genom: ").append(genome).append("\n");
+        stats.append("Aktywna część genomu: ").append(activeGeneIndex).append("\n");
+        stats.append("Energia: ").append(energy).append("\n");
+        stats.append("Zjedzone rośliny: ").append(plantsEaten).append("\n");
+        stats.append("Liczba dzieci: ").append(numberOfChildren).append("\n");
+        stats.append("Liczba potomków: ").append(numberOfDescendants).append("\n");
+
+        if (deathDay == null) {
+            stats.append("Liczba dni życia: ").append(daysLived).append(" (zwierzę nadal żyje)\n");
+        } else {
+            stats.append("Zwierzę zmarło dnia: ").append(deathDay).append("\n");
+        }
+
+        return stats.toString();
+    }
 }
 
 

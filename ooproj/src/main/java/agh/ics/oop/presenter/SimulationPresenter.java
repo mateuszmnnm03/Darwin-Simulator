@@ -321,10 +321,7 @@ public class SimulationPresenter implements MapChangeListener {
 
         if (obj instanceof Animal) {
             Animal animal = (Animal) obj;
-            details += "Animal\n";
-            details += "Energy: " + animal.getEnergy() + "\n";
-            details += "Genes: " + animal.getGenome().toString() + "\n";
-//            details += "Age: " + animal.getAge() + "\n";
+            details += animal.getStatisticsString();
         } else if (obj instanceof RegularPlant) {
             RegularPlant plant = (RegularPlant) obj;
             details += "Regular Plant\n";
