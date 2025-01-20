@@ -15,6 +15,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SimulationPresenter implements MapChangeListener {
@@ -93,6 +94,9 @@ public class SimulationPresenter implements MapChangeListener {
     );
     private static final Image RICHPLANT_IMAGE = new Image(
             SimulationPresenter.class.getResource("/images/richplant.png").toExternalForm()
+    );
+    private static final Image FOLLOWED_ANIMAL_IMAGE = new Image(
+            SimulationPresenter.class.getResource("/images/animalfollowed.png").toExternalForm()
     );
 
 
@@ -300,8 +304,13 @@ public class SimulationPresenter implements MapChangeListener {
                     ImageView imageView = null;
 
                     if (obj instanceof Animal) {
-                        imageView = new ImageView(ANIMAL_IMAGE);
-                        imageView.setOnMouseClicked(event -> showObjectDetails(position));
+                        if (selectedAnimal != null && Objects.equals(((Animal) obj).getId(), selectedAnimal.getId())) {
+                            imageView = new ImageView(FOLLOWED_ANIMAL_IMAGE);
+                            imageView.setOnMouseClicked(event -> showObjectDetails(position));
+                        } else {
+                            imageView = new ImageView(ANIMAL_IMAGE);
+                            imageView.setOnMouseClicked(event -> showObjectDetails(position));
+                        }
                     } else if (obj instanceof RegularPlant) {
                         imageView = new ImageView(PLANT_IMAGE);
                         imageView.setOnMouseClicked(event -> showObjectDetails(position));

@@ -13,12 +13,14 @@ public class Animal implements WorldElement {
     private static MutationOption mutationOption = MutationOption.PREDESTINED;
     private static int minMutations = 1;
     private static int maxMutations = 3;
+    private static int nextId = 0;
 
     private  MapDirection orientation;
     private Vector2d position;
     private int energy;
     private List<Integer> genome;
     private int activeGeneIndex;
+    private int id;
 
     private int daysLived=0; // Licznik dni życia
     private int numberOfChildren; // Liczba bezpośrednich dzieci
@@ -36,6 +38,7 @@ public class Animal implements WorldElement {
     }
 
     public Animal(Vector2d position, List<Integer> genome, int energy) {
+        this.id = nextId++;
         this.position = position;
         this.orientation = MapDirection.random();
         this.genome = genome;
@@ -65,6 +68,10 @@ public class Animal implements WorldElement {
 
     public int getActiveGeneIndex() {
         return activeGeneIndex;
+    }
+
+    public int getId() {
+        return id;
     }
 
     @Override
