@@ -16,8 +16,11 @@ import javafx.scene.layout.*;
 import javafx.scene.control.Alert;
 
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SimulationPresenter implements MapChangeListener {
@@ -69,7 +72,7 @@ public class SimulationPresenter implements MapChangeListener {
     private TextField maxDaysField;
 
     public void initialize() {
-        setupNumberValidation(heightField, 1, 100);  // Zakres 5-100
+        setupNumberValidation(heightField, 1, 100);  // Zakres 2-100
         setupNumberValidation(widthField, 1, 100);
         setupNumberValidation(initialPlantsField, 1, 500);
         setupNumberValidation(plantEnergyField, 1, 100);
@@ -210,6 +213,82 @@ public class SimulationPresenter implements MapChangeListener {
         showParametersBox(true);
     }
 
+    public void onFewPlantsManyAnimals() {
+        heightField.setText("12");
+        widthField.setText("12");
+        initialPlantsField.setText("2");
+        plantEnergyField.setText("10");
+        dailyPlantGrowthField.setText("1");
+        initialAnimalsField.setText("20");
+        animalEnergyField.setText("50");
+        readyToReproduceEnergyField.setText("10");
+        reproductionCostField.setText("10");
+        minMutationsField.setText("1");
+        maxMutationsField.setText("5");
+        genomeLengthField.setText("30");
+        maxDaysField.setText("100");
+
+        onSimulationStart();
+    }
+
+    @FXML
+    public void onManyAnimalsLowEnergy() {
+        heightField.setText("20");
+        widthField.setText("20");
+        initialPlantsField.setText("5");
+        plantEnergyField.setText("5");
+        dailyPlantGrowthField.setText("2");
+        initialAnimalsField.setText("50");
+        animalEnergyField.setText("10");
+        readyToReproduceEnergyField.setText("1");
+        reproductionCostField.setText("5");
+        minMutationsField.setText("3");
+        maxMutationsField.setText("7");
+        genomeLengthField.setText("40");
+        maxDaysField.setText("100");
+
+        onSimulationStart();
+    }
+
+    @FXML
+    public void onManyPlantsFewAnimals() {
+        heightField.setText("20");
+        widthField.setText("20");
+        initialPlantsField.setText("50");
+        plantEnergyField.setText("5");
+        dailyPlantGrowthField.setText("20");
+        initialAnimalsField.setText("5");
+        animalEnergyField.setText("20");
+        readyToReproduceEnergyField.setText("30");
+        reproductionCostField.setText("5");
+        minMutationsField.setText("1");
+        maxMutationsField.setText("5");
+        genomeLengthField.setText("30");
+        maxDaysField.setText("100");
+
+        onSimulationStart();
+    }
+
+    @FXML
+    public void onFewAnimalsHighEnergy() {
+        heightField.setText("15");
+        widthField.setText("15");
+        initialPlantsField.setText("10");
+        plantEnergyField.setText("20");
+        dailyPlantGrowthField.setText("2");
+        initialAnimalsField.setText("3");
+        animalEnergyField.setText("100");
+        readyToReproduceEnergyField.setText("50");
+        reproductionCostField.setText("20");
+        minMutationsField.setText("2");
+        maxMutationsField.setText("6");
+        genomeLengthField.setText("25");
+        maxDaysField.setText("100");
+
+        onSimulationStart();
+    }
+
+
     // -----------------------------------------------
     // 3. Po wypełnieniu parametrów i kliknięciu Start
     // -----------------------------------------------
@@ -296,6 +375,7 @@ public class SimulationPresenter implements MapChangeListener {
             // descriptionLabel.setText(message);
             String stats = currentSimulation.getStatistics();  // Pobieramy statystyki
             showCurrStatistics(stats);
+
         });
     }
 
