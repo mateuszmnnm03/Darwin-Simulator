@@ -13,6 +13,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.control.Alert;
+
 
 import java.util.List;
 import java.util.Objects;
@@ -65,6 +67,36 @@ public class SimulationPresenter implements MapChangeListener {
     private TextField genomeLengthField;
     @FXML
     private TextField maxDaysField;
+
+    public void initialize() {
+        setupNumberValidation(heightField, 1, 100);  // Zakres 5-100
+        setupNumberValidation(widthField, 1, 100);
+        setupNumberValidation(initialPlantsField, 1, 500);
+        setupNumberValidation(plantEnergyField, 1, 100);
+        setupNumberValidation(dailyPlantGrowthField, 0, 50);
+        setupNumberValidation(initialAnimalsField, 1, 100);
+        setupNumberValidation(animalEnergyField, 1, 500);
+        setupNumberValidation(readyToReproduceEnergyField, 1, 500);
+        setupNumberValidation(reproductionCostField, 0, 500);
+        setupNumberValidation(minMutationsField, 0, 10);
+        setupNumberValidation(maxMutationsField, 0, 10);
+        setupNumberValidation(genomeLengthField, 1, 50);
+        setupNumberValidation(maxDaysField, 1, 1000);
+    }
+
+    private void setupNumberValidation(TextField textField, int minValue, int maxValue) {
+        textField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (!newValue.matches("\\d*")) {  // Pozwala tylko cyfry
+                textField.setText(oldValue);
+            } else if (!newValue.isEmpty()) {
+                int value = Integer.parseInt(newValue);
+                if (value < minValue || value > maxValue) {
+                    textField.setText(oldValue);  // Blokuje wartości poza zakresem
+                }
+            }
+        });
+    }
+
     @FXML
     private ScrollPane mapScrollPane;
     private Animal selectedAnimal = null;
@@ -181,28 +213,56 @@ public class SimulationPresenter implements MapChangeListener {
     // -----------------------------------------------
     // 3. Po wypełnieniu parametrów i kliknięciu Start
     // -----------------------------------------------
+    private boolean areFieldsValid() {
+        return !heightField.getText().isEmpty() &&
+                !widthField.getText().isEmpty() &&
+                !initialPlantsField.getText().isEmpty() &&
+                !plantEnergyField.getText().isEmpty() &&
+                !dailyPlantGrowthField.getText().isEmpty() &&
+                !initialAnimalsField.getText().isEmpty() &&
+                !animalEnergyField.getText().isEmpty() &&
+                !readyToReproduceEnergyField.getText().isEmpty() &&
+                !reproductionCostField.getText().isEmpty() &&
+                !minMutationsField.getText().isEmpty() &&
+                !maxMutationsField.getText().isEmpty() &&
+                !genomeLengthField.getText().isEmpty() &&
+                !maxDaysField.getText().isEmpty();
+    }
+
+    private void showAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
     @FXML
     public void onSimulationStart() {
-        // Tworzymy listę konfiguracji
-        List<String> configuration = createConfiguration(selectedGrowthVariant, selectedMutationVariant);
+        if (areFieldsValid()) {
+            // Tworzymy listę konfiguracji
+            List<String> configuration = createConfiguration(selectedGrowthVariant, selectedMutationVariant);
 
-        // Tworzymy obiekt Simulation
-        currentSimulation = new Simulation(configuration);
-        currentSimulation.setPresenter(this);
+            // Tworzymy obiekt Simulation
+            currentSimulation = new Simulation(configuration);
+            currentSimulation.setPresenter(this);
 
-        // Pobieramy mapę i rejestrujemy słuchacza
-        RectangularMap rectMap = currentSimulation.getMap();
-        setWorldMap(rectMap);
-        rectMap.addObserver(this);
+            // Pobieramy mapę i rejestrujemy słuchacza
+            RectangularMap rectMap = currentSimulation.getMap();
+            setWorldMap(rectMap);
+            rectMap.addObserver(this);
 
-        // Chowamy formularz, pokazujemy mapę
-        showParametersBox(false);
-        showMap(true);
+            // Chowamy formularz, pokazujemy mapę
+            showParametersBox(false);
+            showMap(true);
 
-        // Uruchamiamy symulację w osobnym wątku
-        if (simulationThread == null || !simulationThread.isAlive()) {
-            simulationThread = new Thread(currentSimulation);
-            simulationThread.start();
+            // Uruchamiamy symulację w osobnym wątku
+            if (simulationThread == null || !simulationThread.isAlive()) {
+                simulationThread = new Thread(currentSimulation);
+                simulationThread.start();
+            }
+        } else {
+            showAlert("Błędne dane", "Wpisz prawidłowe wartości.");
         }
     }
 
