@@ -379,7 +379,7 @@ public class SimulationPresenter implements MapChangeListener {
             showCurrStatistics(stats);
 
             String statsCSV = currentSimulation.getStatisticsCSV();
-            saveStatisticsToCSV(stats);
+            saveStatisticsToCSV(statsCSV);
 
         });
     }
