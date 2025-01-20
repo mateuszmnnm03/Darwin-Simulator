@@ -16,12 +16,14 @@ import javafx.scene.layout.*;
 import javafx.scene.control.Alert;
 
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
+
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+
 
 public class SimulationPresenter implements MapChangeListener {
 
@@ -72,8 +74,8 @@ public class SimulationPresenter implements MapChangeListener {
     private TextField maxDaysField;
 
     public void initialize() {
-        setupNumberValidation(heightField, 1, 100);  // Zakres 2-100
-        setupNumberValidation(widthField, 1, 100);
+        setupNumberValidation(heightField, 2, 100);  // Zakres 2-100
+        setupNumberValidation(widthField, 2, 100);
         setupNumberValidation(initialPlantsField, 1, 500);
         setupNumberValidation(plantEnergyField, 1, 100);
         setupNumberValidation(dailyPlantGrowthField, 0, 50);
@@ -93,7 +95,7 @@ public class SimulationPresenter implements MapChangeListener {
                 textField.setText(oldValue);
             } else if (!newValue.isEmpty()) {
                 int value = Integer.parseInt(newValue);
-                if (value < minValue || value > maxValue) {
+                if (value > maxValue) {
                     textField.setText(oldValue);  // Blokuje wartości poza zakresem
                 }
             }
@@ -120,7 +122,7 @@ public class SimulationPresenter implements MapChangeListener {
     private static final int CELL_WIDTH = 40;
     private static final int CELL_HEIGHT = 40;
 
-    // Opcjonalnie możemy załadować obrazy raz, np.:
+    // Obrazy
     private static final Image ANIMAL_IMAGE = new Image(
             SimulationPresenter.class.getResource("/images/animal.png").toExternalForm()
     );
@@ -376,6 +378,9 @@ public class SimulationPresenter implements MapChangeListener {
             String stats = currentSimulation.getStatistics();  // Pobieramy statystyki
             showCurrStatistics(stats);
 
+            String statsCSV = currentSimulation.getStatisticsCSV();
+            saveStatisticsToCSV(stats);
+
         });
     }
 
@@ -558,6 +563,44 @@ public class SimulationPresenter implements MapChangeListener {
         String text = field.getText();
         return (text == null || text.isBlank()) ? defaultValue : text;
     }
+
+    private void saveStatisticsToCSV(String stats) {
+        // Wybór pliku
+        File file = new File("simulation_stats.csv");
+
+        // Sprawdzamy, czy plik już istnieje
+        boolean fileExists = file.exists();
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, true))) {
+            // Jeśli plik nie istnieje, dodajemy nagłówki
+            if (!fileExists) {
+                writer.write("Dzień,Liczba zwierząt,Liczba roślin,Średnia energia zwierząt,Średnia liczba dzieci\n");
+            }
+
+            // Formatowanie statystyk do zapisu
+            String statsLine = formatStatisticsForCSV(stats);
+            writer.write(statsLine + "\n");
+
+        } catch (IOException e) {
+            e.printStackTrace(); // Możesz obsłużyć błąd bardziej szczegółowo
+        }
+    }
+
+    private String formatStatisticsForCSV(String stats) {
+        // Zakładając, że stats to odpowiednio sformatowany tekst
+        // z wartościami, które chcemy zapisać w CSV.
+        // Na przykład:
+        String[] statsParts = stats.split("\n"); // Jeśli stats zawiera różne linie danych
+        String day = statsParts[0]; // Pierwsza linia to może być numer dnia
+        String animalsCount = statsParts[1]; // Liczba zwierząt
+        String plantsCount = statsParts[2]; // Liczba roślin
+        String avgAnimalEnergy = statsParts[3]; // Średnia energia zwierząt
+        String avgChildrenNum = statsParts[4]; // Średnia energia roślin
+
+        // Tworzymy linię do zapisania w CSV
+        return String.join(",", day, animalsCount, plantsCount, avgAnimalEnergy, avgChildrenNum);
+    }
+
 
 
 }

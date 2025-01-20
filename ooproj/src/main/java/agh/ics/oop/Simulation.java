@@ -183,6 +183,7 @@ public class Simulation implements Runnable {
     }
     public String getStatistics() {
         StringBuilder stats = new StringBuilder();
+        stats.append("Dzień: ").append(this.currentDay).append("\n");
         stats.append("Liczba wszystkich zwierząt: ").append(map.countAnimals()).append("\n");
         stats.append("Liczba wszystkich roślin: ").append(map.getNumberOfPlants()).append("\n");
         stats.append("Liczba wolnych pól: ").append(map.getNumberOfFreeFields()).append("\n");
@@ -192,6 +193,15 @@ public class Simulation implements Runnable {
         stats.append(String.format("Średnia liczba dzieci dla żyjących zwierząt: %.2f", map.getAverageNumberOfChildren())).append("\n");
 
         return stats.toString();
+    }
+
+    public String getStatisticsCSV() {
+        int day = currentDay; // przykładowa zmienna przechowująca numer dnia
+        int animalsCount = map.countAnimals(); // metoda zwracająca liczbę zwierząt
+        int plantsCount = map.getNumberOfPlants(); // metoda zwracająca liczbę roślin
+        double avgAnimalEnergy = map.getAverageEnergy(); // średnia energia zwierząt
+        double avgChildrenNum = map.getAverageNumberOfChildren();
+        return String.format("%d\n%d\n%d\n%.2f\n%.2f", day, animalsCount, plantsCount, avgAnimalEnergy, avgChildrenNum);
     }
 
     public void getRandomAnimalStatistic() {
