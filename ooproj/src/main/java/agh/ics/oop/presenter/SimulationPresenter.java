@@ -505,8 +505,8 @@ public class SimulationPresenter implements MapChangeListener {
 //        // Pokazujemy szczegóły "na żywo" w statystykach (okienko wyskakujące)
 //        // – to możesz zostawić jeśli chcesz, albo usunąć, jeśli statystyki mają być
 //        //   tylko w prawym panelu.
-//        statisticsLabel.setText(details);
-//        showStatisticsBox(true);
+        statisticsLabel.setText(details);
+        showStatisticsBox(true);
     }
 
     @FXML
