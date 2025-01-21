@@ -536,9 +536,7 @@ public class SimulationPresenter implements MapChangeListener {
         });
     }
 
-    // -----------------------------------------------
     // 7. Pomocnicze metody do tworzenia konfiguracji
-    // -----------------------------------------------
     private List<String> createConfiguration(String growthVariant, String mutationVariant) {
         return List.of(
                 "height=" + getTextOrDefault(heightField, "10"),
@@ -587,17 +585,14 @@ public class SimulationPresenter implements MapChangeListener {
     }
 
     private String formatStatisticsForCSV(String stats) {
-        // Zakładając, że stats to odpowiednio sformatowany tekst
-        // z wartościami, które chcemy zapisać w CSV.
-        // Na przykład:
-        String[] statsParts = stats.split("\n"); // Jeśli stats zawiera różne linie danych
-        String day = statsParts[0]; // Pierwsza linia to może być numer dnia
+        String[] statsParts = stats.split("\n");
+        String day = statsParts[0]; // Numer dnia
         String animalsCount = statsParts[1]; // Liczba zwierząt
         String plantsCount = statsParts[2]; // Liczba roślin
         String avgAnimalEnergy = statsParts[3]; // Średnia energia zwierząt
         String avgChildrenNum = statsParts[4]; // Średnia energia roślin
 
-        // Tworzymy linię do zapisania w CSV
+        // Zapisanie w CSV
         return String.join(",", day, animalsCount, plantsCount, avgAnimalEnergy, avgChildrenNum);
     }
 
