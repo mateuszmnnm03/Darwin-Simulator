@@ -26,7 +26,7 @@ javafx {
 
 
 application {
-    mainClass.set("agh.ics.oop.World")
+    mainClass.set("agh.ics.oop.model.UIMain")
 }
 
 java {
