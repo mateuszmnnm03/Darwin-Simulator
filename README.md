@@ -8,7 +8,7 @@ Built with JavaFX frontend and Java backend.
 - Global simulation statistics
 - Configurable parameters (energy, speed, map size)
 
-## 🛠️ Technologies
+## Technologies
 - **Language:** Java  
 - **Framework:** JavaFX  
 - **Build tool:** Gradle  
