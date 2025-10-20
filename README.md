@@ -16,5 +16,15 @@ Built with JavaFX frontend and Java backend.
 
 ## How to run
 1. Clone the repo
-2. Run `mvn javafx:run` (if using Maven) or build in IntelliJ
+2. In terminal, in the project root run:
+**Windows:**
+```bash
+.\gradlew.bat run
+```
+
+**Linux:**
+```
+./gradlew run
+```
+Or open the project in IntelliJ and import Gradle configuration
 
