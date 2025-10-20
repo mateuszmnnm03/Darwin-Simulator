@@ -17,7 +17,8 @@ Built with JavaFX frontend and Java backend.
 ## How to run
 1. Clone the repo
 2. In terminal, in the project root run: <br>
-<p>**Windows:**
+
+**Windows:**
 ```bash
 .\gradlew.bat run
 ```
