@@ -8,8 +8,11 @@ Built with JavaFX frontend and Java backend.
 - Global simulation statistics
 - Configurable parameters (energy, speed, map size)
 
-## Demo
-![Simulation example](img/demo.gif)
+## 🛠️ Technologies
+- **Language:** Java  
+- **Framework:** JavaFX  
+- **Build tool:** Gradle  
+- **Paradigm:** Object-Oriented Programming
 
 ## How to run
 1. Clone the repo
