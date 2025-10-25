@@ -1,5 +1,5 @@
 package agh.ics.oop;
-
+//do oceny
 import agh.ics.oop.model.*;
 import agh.ics.oop.presenter.SimulationPresenter;
 import javafx.application.Platform;
