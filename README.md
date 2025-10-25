@@ -18,6 +18,9 @@ Built with JavaFX frontend and Java backend.
 1. Clone the repo
 2. In terminal, in the project root run: <br>
 
+## Demo
+![Simulation Demo](images/demo.gif)
+
 **Windows:**
 ```bash
 .\gradlew.bat run
