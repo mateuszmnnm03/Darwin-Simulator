@@ -14,12 +14,12 @@ Built with JavaFX frontend and Java backend.
 - **Build tool:** Gradle  
 - **Paradigm:** Object-Oriented Programming
 
+## Demo
+![Simulation Demo](images/Animation.gif)
+
 ## How to run
 1. Clone the repo
 2. In terminal, in the project root run: <br>
-
-## Demo
-![Simulation Demo](images/Animation.gif)
 
 **Windows:**
 ```bash
